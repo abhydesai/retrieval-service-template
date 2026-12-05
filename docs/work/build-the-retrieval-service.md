@@ -33,7 +33,7 @@ then step 3, to keep each one small enough to review.
 
 - [x] 2. `retrieval_types.py`, `split_into_words.py`, `score_bm25.py` and
       `fuse_rankings.py`. Proof: rules 1 to 7.
-- [ ] 3. `read_numbers.py`, `number_guard.py` and `name_guard.py`, with the units of the
+- [x] 3. `read_numbers.py`, `number_guard.py` and `name_guard.py`, with the units of the
       example settings. Proof: rules 8 to 14.
 - [x] 4. `evaluation/ranking_metrics.py` and `evaluation/resample_queries.py`. Proof:
       rules 31 to 35.
@@ -87,4 +87,9 @@ facts: a column with no declared length holds vectors of two lengths, a distance
 between two lengths is an error, and a search over the rows of one length works. Not
 yet checked: the time and memory of a run on the full WANDS set.
 
-`npm run check` passes on this machine since Docker was installed.
+Step 3 also added `retrieval.example.toml`, which step 7 lists, because the tests of the
+number guard read its unit words. Its unit list was written for this template and has
+not been checked against a data set: "in" after a number is read as inches also where
+it is the preposition. `npm run check` passes on this machine since Docker was
+installed. By hand, the numbers of the 44 WANDS queries that hold a digit were read
+with the example's unit words, and each was read as the spec's table gives.

@@ -1,0 +1,19 @@
+# The Postgres that the tests and the example use. `npm run check` starts it, on a
+# person's machine and in CI. It keeps no volume, so `npm run postgres:stop` empties it.
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      # A local database for tests only. A deployment sets its own address in
+      # RETRIEVAL_DATABASE_URL.
+      POSTGRES_USER: retrieval
+      POSTGRES_PASSWORD: retrieval
+      POSTGRES_DB: retrieval
+    ports:
+      # Not 5432, which a Postgres installed on the machine may hold.
+      - "127.0.0.1:54320:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username retrieval --dbname retrieval"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

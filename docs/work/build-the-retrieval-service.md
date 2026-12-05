@@ -1,6 +1,6 @@
 # Build the retrieval service
 
-Status: planned
+Status: in progress
 
 ## What and why
 
@@ -19,7 +19,7 @@ review before its merge.
 
 Stage 1
 
-- [ ] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
+- [x] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
       only, with the agent hooks for Claude Code. A Docker Compose file with the
       pgvector image, started by `npm run check`. Proof: `npm run check` passes on a
       placeholder module and a test that reaches Postgres, and the `check` job passes
@@ -78,12 +78,11 @@ Stage 6
 ## Open questions
 
 - This machine has no Docker, so `npm run check` cannot start Postgres here until one
-  is installed.
-- Whether the repo gets the paid review workflow the other templates have.
+  is installed. Until then the tests run only in the `check` job on GitHub.
 
 ## Notes for the next session
 
-The design decisions are in `docs/DECISIONS.md`. The last entry lists choices made
-while the spec was written, which the user has not yet confirmed. Not yet checked: that
-a pgvector column with no declared length behaves as pgvector's README says (step 1
-checks it), and the time and memory of a run on the full WANDS set.
+The design decisions are in `docs/DECISIONS.md`. Step 1's test settled the pgvector
+facts: a column with no declared length holds vectors of two lengths, a distance
+between two lengths is an error, and a search over the rows of one length works. Not
+yet checked: the time and memory of a run on the full WANDS set.

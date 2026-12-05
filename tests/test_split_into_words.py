@@ -13,5 +13,9 @@ def test_a_decimal_number_stays_one_word() -> None:
     assert split_into_words("72.5 in. wide, v2") == ["72.5", "in", "wide", "v2"]
 
 
+def test_a_mark_that_stands_for_a_number_but_is_no_digit_separates_words() -> None:
+    assert split_into_words("12½-inch café №5") == ["12", "inch", "café", "5"]
+
+
 def test_a_text_with_no_letter_or_digit_has_no_words() -> None:
     assert split_into_words(" -- ! ") == []

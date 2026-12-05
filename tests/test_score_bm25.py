@@ -59,6 +59,30 @@ def test_documents_with_equal_scores_are_ordered_by_id() -> None:
     ]
 
 
+def test_documents_with_the_same_word_scores_in_another_order_are_ordered_by_id() -> None:
+    collection = CollectionWordCounts(
+        document_count=6,
+        word_count=36,
+        documents_holding={"red": 6, "oak": 6, "chair": 6},
+    )
+    counts_in_every_order = [
+        (1, 2, 3),
+        (1, 3, 2),
+        (2, 1, 3),
+        (2, 3, 1),
+        (3, 1, 2),
+        (3, 2, 1),
+    ]
+    documents = [
+        DocumentWordCounts(str(number), 6, dict(zip(("red", "oak", "chair"), counts)))
+        for number, counts in enumerate(counts_in_every_order)
+    ]
+
+    ranking = rank_by_bm25(["red", "oak", "chair"], reversed(documents), collection)
+
+    assert [document_id for document_id, _ in ranking] == ["0", "1", "2", "3", "4", "5"]
+
+
 def test_a_document_that_holds_no_word_of_the_query_is_not_in_the_ranking() -> None:
     documents = [WITHOUT_A_QUERY_WORD, DocumentWordCounts("other-word", 2, {"desk": 3})]
 

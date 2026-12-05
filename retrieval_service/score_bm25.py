@@ -42,15 +42,16 @@ def score_document(
     """The BM25 score of one document: the sum over the query's distinct words."""
     mean_length = collection.word_count / collection.document_count
     length_factor = K1 * (1 - B + B * document.length / mean_length)
-    score = 0.0
+    word_scores = []
     for word in set(query_words):
         count = document.counts.get(word, 0)
         if count:
             weight = word_weight(
                 collection.document_count, collection.documents_holding[word]
             )
-            score += weight * count * (K1 + 1) / (count + length_factor)
-    return score
+            word_scores.append(weight * count * (K1 + 1) / (count + length_factor))
+    # fsum gives the same sum in any order of the words, so equal scores stay equal.
+    return math.fsum(word_scores)
 
 
 def rank_by_bm25(

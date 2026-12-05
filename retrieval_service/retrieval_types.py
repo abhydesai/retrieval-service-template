@@ -8,7 +8,7 @@ from typing import Literal
 RESULTS_PER_SEARCH = 100
 
 type MetadataScalar = str | int | float | bool
-type MetadataValue = MetadataScalar | Sequence[MetadataScalar]
+type MetadataValue = MetadataScalar | list[MetadataScalar]
 type SearchMode = Literal["vector", "bm25", "hybrid"]
 type GuardSetting = Literal["remove", "rank_first", "off"]
 

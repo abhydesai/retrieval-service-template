@@ -28,7 +28,8 @@ Stage 1
       lengths is an error. Then delete `docs/agents/START.md` and "Starting a new
       project" from `AGENTS.md`.
 
-Stage 2, the parts that need no database
+Stage 2, the parts that need no database. It is two pull requests, steps 2 and 4 and
+then step 3, to keep each one small enough to review.
 
 - [x] 2. `retrieval_types.py`, `split_into_words.py`, `score_bm25.py` and
       `fuse_rankings.py`. Proof: rules 1 to 7.

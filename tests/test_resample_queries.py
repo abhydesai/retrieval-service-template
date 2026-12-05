@@ -23,6 +23,16 @@ def test_the_range_holds_0_when_the_two_ways_have_the_same_scores() -> None:
     assert same.holds_zero()
 
 
+def test_the_range_ends_where_a_fortieth_of_the_resampled_differences_lie_outside() -> (
+    None
+):
+    # A resampled mean is 0, 0.25, 0.5, 0.75 or 1. It is 0 in 32% of the resamples and 1
+    # in 0.4%, and 0.75 or more in 5%, so the range is 0 to 0.75.
+    one_query_differs = range_on_difference([0, 0, 0, 1], [0, 0, 0, 0])
+
+    assert (one_query_differs.low, one_query_differs.high) == (0, 0.75)
+
+
 def test_the_range_does_not_hold_0_when_one_way_is_better_on_every_query() -> None:
     better = [score + 0.1 for score in VECTOR]
 

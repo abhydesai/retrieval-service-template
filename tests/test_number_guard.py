@@ -33,6 +33,14 @@ def test_each_row_of_the_15_inch_monitor_table_passes_or_fails_as_the_spec_says(
     assert holds("15 inch monitor", text) is passes
 
 
+def test_a_quantity_exactly_at_the_tolerance_matches_and_one_just_outside_does_not() -> (
+    None
+):
+    assert holds("100 cm shelf", "99 cm shelf")
+    assert holds("99 cm shelf", "100 cm shelf")
+    assert not holds("100 cm shelf", "98.9 cm shelf")
+
+
 def test_a_bare_number_of_the_query_matches_a_bare_number_or_a_quantity_as_written() -> (
     None
 ):

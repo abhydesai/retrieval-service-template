@@ -38,11 +38,13 @@ then step 3, to keep each one small enough to review.
 - [x] 4. `evaluation/ranking_metrics.py` and `evaluation/resample_queries.py`. Proof:
       rules 31 to 35.
 
-Stage 3, the store
+Stage 3, the store. It is two pull requests, the collections and then the documents,
+to keep each one small enough to review.
 
 - [ ] 5. `swap_points.py`, `filter_conditions.py` and `postgres_document_store.py`: the
-      tables, collections, upsert, delete, and the two reads the searches need. Proof:
-      rules 15 to 23.
+      tables, collections, upsert, delete, and the reads the searches need. Proof:
+      rules 15 to 23. Built so far: the two files without a database, the tables and
+      the collections, with rule 15.
 
 Stage 4, the service and the HTTP layer
 
@@ -92,4 +94,9 @@ number guard read its unit words. Its unit list was written for this template an
 not been checked against a data set: "in" after a number is read as inches also where
 it is the preposition. `npm run check` passes on this machine since Docker was
 installed. By hand, the numbers of the 44 WANDS queries that hold a digit were read
-with the example's unit words, and each was read as the spec's table gives.
+with the example's unit words. I compared each reading by eye with the three kinds of
+number the spec defines, and found none read as the wrong kind.
+
+Step 5 also added `service_errors.py`, which step 7 lists, with the two errors the store
+raises; step 7 adds the rest and the statuses. The store's tests run in a schema of
+their own, `store_tests`, since the store commits.

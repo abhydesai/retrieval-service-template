@@ -23,6 +23,25 @@ class Document:
 
 
 @dataclass(frozen=True)
+class Collection:
+    """A named set of documents, with the model and the length of its vectors."""
+
+    name: str
+    embedding_model: str
+    vector_length: int
+    document_count: int
+
+
+@dataclass(frozen=True)
+class DocumentToStore:
+    """A document with what the write path made from its text, as the store takes it."""
+
+    document: Document
+    embedding: Sequence[float]
+    word_counts: Mapping[str, int]
+
+
+@dataclass(frozen=True)
 class SearchRequest:
     """One search. A guard that is None follows the settings."""
 

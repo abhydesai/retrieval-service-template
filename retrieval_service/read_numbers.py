@@ -1,6 +1,14 @@
-"""The numbers in a text, each as a bare number, a quantity or a code number."""
+"""The numbers in a text, each as a bare number, a quantity or a code number.
 
+The reading covers the common ways a number, a fraction, a size and a unit are written,
+which the tests list. It does not try to cover every way one can be written; that
+cannot be done. A text written another way is read wrongly now and then, and the number
+guard then passes or fails a result it should not. That is accepted.
+"""
+
+import math
 import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Literal
@@ -9,8 +17,14 @@ import pint
 
 # A comma between digits that is followed by exactly three digits, as in "1,299".
 THOUSANDS_COMMA = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
-# The x of a size such as "18x18".
-X_BETWEEN_NUMBERS = re.compile(r"(?<=\d)x(?=\d)")
+# The x of a size such as "18x18" or "18x 20". It is replaced by a mark that no unit word
+# can be, so that the numbers beside it are read apart: "18x1/2" is 18 and 0.5, not
+# 18 1/2, and the 18 is not a quantity when "x" is a unit word.
+X_BETWEEN_NUMBERS = re.compile(r"(?<=\d)\s*x\s*(?=\.?\d)")
+# A fraction written as one mark, such as "½", with the space or hyphen that joins it
+# to a whole number before it. It is rewritten as " 1/2", so "3½", "3 ½" and "3-½" all
+# become "3 1/2".
+FRACTION_MARK = re.compile("(?:(?<=\\d)[ -])?[\u00bc-\u00be\u2150-\u215e]")
 # A fraction, with a whole number before it or not, or a whole or decimal number. The
 # lookbehinds keep a match from starting inside a number. A decimal may start with its
 # point, as in ".5", but not after a letter or digit, as in "no.5".
@@ -47,21 +61,33 @@ def prepare_unit_words(
     """Each unit word of the settings with its kind and size, as the units library gives.
 
     A word the library cannot read raises the library's error, which names the word. Only
-    units that convert by a factor are held, so a temperature is out of scope.
+    units that convert by a factor are held, so a temperature is refused.
     """
     registry = pint.UnitRegistry()
     unit_words = {}
     for word in words:
-        one = registry.Quantity(1, aliases.get(word, word)).to_base_units()
-        unit_words[word.lower()] = UnitWord(str(one.units), float(one.magnitude))
+        name = aliases.get(word, word)
+        one = float(registry.Quantity(1, name).to_base_units().magnitude)
+        two = float(registry.Quantity(2, name).to_base_units().magnitude)
+        if not math.isclose(two, 2 * one):
+            raise ValueError(f"the unit word {word!r} does not convert by a factor")
+        kind = str(registry.Quantity(1, name).to_base_units().units)
+        unit_words[word.lower()] = UnitWord(kind, one)
     return unit_words
 
 
 def read_numbers(text: str, unit_words: Mapping[str, UnitWord]) -> list[NumberRead]:
     """The numbers of a text in order, read the same way for a query and a document."""
-    text = THOUSANDS_COMMA.sub("", text.lower())
-    text = X_BETWEEN_NUMBERS.sub(" ", text)
+    # The three rewrites below handle the spellings the tests list and no others, as
+    # the module's docstring says. A spelling they miss is not a defect to fix here.
+    text = FRACTION_MARK.sub(_as_written_with_a_slash, text.lower())
+    text = THOUSANDS_COMMA.sub("", text)
+    text = X_BETWEEN_NUMBERS.sub(" | ", text)
     return [_read_number(text, match, unit_words) for match in NUMBER.finditer(text)]
+
+
+def _as_written_with_a_slash(mark: re.Match[str]) -> str:
+    return " " + unicodedata.normalize("NFKC", mark[0][-1]).replace("\u2044", "/")
 
 
 def _read_number(

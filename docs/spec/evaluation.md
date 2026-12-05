@@ -80,7 +80,8 @@ are left out.
 `uv run python -m wands_example.load` fills a running server with the example. It
 reads the products through the reader, creates a collection, and sends the documents
 to `POST /collections/{name}/documents` in batches of 1,000, the limit of one upsert.
-It loads the mini set, or the full set when given its folder. The package has no
+It loads the mini set, or the full set when given its folder. When the collection
+exists it is used as it is, so a second run replaces the same documents. The package has no
 loading command of its own, because reading files of one format belongs to the example.
 
 `uv run python -m wands_example.download` downloads the full set into a folder beside

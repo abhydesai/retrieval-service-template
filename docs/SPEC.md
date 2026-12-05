@@ -113,6 +113,7 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | A count of documents cut at the embedding model's limit | A method on `Embedder`, reported in the upsert's reply |
 | Another embedding model, or one called over a network | A new class that implements `Embedder`, named in the wiring function |
 | Vectors supplied by the caller | A field on the upsert and search requests, checked against the collection's length |
+| A check for a new document that contradicts a stored one | The caller, before the upsert: it searches the collection for the documents nearest to the new one, has a model judge each pair, and decides whether to send the write |
 | A reranker over the first results | In the service, after the guards and before the cut to k |
 | Range filters, and filters joined by OR | The function that turns a filter into query conditions |
 | Stemming and stop words | The function that splits a text into words |

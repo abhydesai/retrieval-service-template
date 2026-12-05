@@ -261,3 +261,13 @@ differed on 18 queries. No tagger was scored against a list of true names.
   HTTP in batches, as a caller would.
 - Rejected or not built: a loading command in the package. Reading files of one
   format belongs to the example.
+
+### 2026-12-05: the service does not check a new document against stored ones for a contradiction
+
+- Why: two documents with different ids that say opposite things are both stored. To
+  catch that, a model would have to read pairs of texts on every write, since an
+  embedding places a statement and its opposite close together. What to do with a
+  contradiction, refuse, mark or replace, depends on the user's data.
+- Rejected or not built: a contradiction check in the write path. It attaches in the
+  caller, before the upsert. A document sent with an id that exists is replaced, as
+  before.

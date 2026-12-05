@@ -48,9 +48,12 @@ kind of document. The example is a public data set of furniture search queries,
 
 ## What is built
 
-Nothing is built yet. This file and `docs/spec/retrieval-service.md` describe what will
-be built, and `docs/work/build-the-retrieval-service.md` holds the build steps. Update
-this section in the change that builds a part.
+Built so far, of the parts that need no database: the types, the splitting of a text
+into words, the BM25 score, the fusion of two rankings, the metrics of the evaluation
+and the range on a difference. The guards, the store, the service, the HTTP layer, the
+embedder, the name tagger and the example are not built yet.
+`docs/work/build-the-retrieval-service.md` holds the build steps. Update this section
+in the change that builds a part.
 
 ## How it works
 

@@ -7,7 +7,7 @@
     "types": "uv run ty check",
     "secrets": "gitleaks dir . --no-banner",
     "postgres": "docker compose up --detach --wait",
-    "postgres:stop": "docker compose down",
+    "postgres:stop": "docker compose down --volumes",
     "test": "npm run postgres && uv run pytest",
     "check": "npm run lint && npm run types && npm run secrets && npm test",
     "check:quick": "npm run check"

@@ -67,6 +67,11 @@ The store creates these at startup if they do not exist.
   in one transaction. The collection's row is locked for the write, so two writes to
   one collection run one after the other.
 - No table is created or dropped while the service runs.
+- When one upsert holds an id twice, the last one is kept.
+
+The store gives the searches three reads: the ids and scores of the nearest documents,
+the word counts BM25 needs, and the documents of given ids, from which the service
+takes the texts and the metadata of the results.
 
 ## Swap points
 

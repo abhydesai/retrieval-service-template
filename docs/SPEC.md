@@ -51,10 +51,10 @@ kind of document. The example is a public data set of furniture search queries,
 The parts that need no database are built: the types, the splitting of a text into
 words, the BM25 score, the fusion of two rankings, the reading of numbers, the two
 guards, the metrics of the evaluation and the range on a difference, with
-`retrieval.example.toml`. Of the store, the tables and the collections are built, with
-the interfaces of the three swap points and the filter as the conditions of a query.
-The store's upsert, delete and reads, the service, the HTTP layer, the embedder, the
-name tagger and the example are not built yet.
+`retrieval.example.toml`. The store is built too: the tables, the collections, the
+upsert, the delete and the reads the searches need, with the interfaces of the three
+swap points. The service, the HTTP layer, the embedder, the name tagger and the example
+are not built yet.
 `docs/work/build-the-retrieval-service.md` holds the build steps. Update this section
 in the change that builds a part.
 

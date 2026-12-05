@@ -1,14 +1,26 @@
-"""The store in Postgres: the tables and the collections.
+"""The store in Postgres: the tables, the writes and the reads the searches need.
 
 The store does not catch the errors of the database. A call made while Postgres cannot
 be reached raises psycopg's own error, which the HTTP layer turns into one reply.
 """
 
+from collections.abc import Mapping, Sequence
+
 import psycopg
+from pgvector import Vector
 from pgvector.psycopg import register_vector
+from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from retrieval_service.retrieval_types import Collection
+from retrieval_service.filter_conditions import filter_conditions
+from retrieval_service.retrieval_types import (
+    RESULTS_PER_SEARCH,
+    Collection,
+    Document,
+    DocumentToStore,
+    MetadataScalar,
+)
+from retrieval_service.score_bm25 import CollectionWordCounts, DocumentWordCounts
 from retrieval_service.service_errors import (
     CollectionExistsError,
     CollectionNotFoundError,
@@ -127,3 +139,205 @@ class PostgresDocumentStore:
             ).rowcount
         if not deleted:
             raise CollectionNotFoundError(name)
+
+    def upsert_documents(
+        self, collection_name: str, documents: Sequence[DocumentToStore]
+    ) -> int:
+        """Write documents, replacing the ones whose id exists. All or none."""
+        # When one request holds an id twice, the last one is kept, as it would be if
+        # the two had been sent one after the other.
+        by_id = {entry.document.id: entry for entry in documents}
+        with self._pool.connection() as connection:
+            collection_id, vector_length = _lock_collection(connection, collection_name)
+            for entry in by_id.values():
+                # Checked before the first row is written.
+                if len(entry.embedding) != vector_length:
+                    raise ValueError(
+                        f"document {entry.document.id!r} has a vector of length"
+                        f" {len(entry.embedding)}, and the collection holds"
+                        f" {vector_length}"
+                    )
+            # A replaced document is deleted and written again, so its old word counts
+            # go with it and the totals change by the difference.
+            entries = list(by_id.values())
+            removed, removed_words = _delete_rows(connection, collection_id, list(by_id))
+            _insert_rows(connection, collection_id, entries)
+            written_words = sum(sum(entry.word_counts.values()) for entry in entries)
+            _change_totals(
+                connection,
+                collection_id,
+                documents=len(by_id) - removed,
+                words=written_words - removed_words,
+            )
+        return len(by_id)
+
+    def delete_documents(self, collection_name: str, ids: Sequence[str]) -> int:
+        """Delete documents by id, and return how many existed."""
+        with self._pool.connection() as connection:
+            collection_id, _ = _lock_collection(connection, collection_name)
+            removed, removed_words = _delete_rows(connection, collection_id, ids)
+            _change_totals(
+                connection, collection_id, documents=-removed, words=-removed_words
+            )
+        return removed
+
+    def nearest_documents(
+        self,
+        collection_name: str,
+        vector: Sequence[float],
+        filter: Mapping[str, MetadataScalar],
+    ) -> list[tuple[str, float]]:
+        """The ids of the 100 documents nearest by cosine, each with 1 - distance."""
+        conditions, parameters = filter_conditions(filter)
+        where = " AND ".join(["collection_id = %s", *conditions])
+        query_vector = Vector(list(vector))
+        with self._pool.connection() as connection:
+            collection_id = _collection_id(connection, collection_name)
+            # No index is used, so every vector is compared and the order is exact.
+            # Every row of a collection has its length, which the upsert checks.
+            return connection.execute(
+                f"SELECT id, 1 - (embedding <=> %s) FROM documents WHERE {where}"
+                " ORDER BY embedding <=> %s, id LIMIT %s",
+                (
+                    query_vector,
+                    collection_id,
+                    *parameters,
+                    query_vector,
+                    RESULTS_PER_SEARCH,
+                ),
+            ).fetchall()
+
+    def read_word_counts(
+        self,
+        collection_name: str,
+        query_words: Sequence[str],
+        filter: Mapping[str, MetadataScalar],
+    ) -> tuple[list[DocumentWordCounts], CollectionWordCounts]:
+        """The counts BM25 needs, of the documents that pass the filter."""
+        words = list(set(query_words))
+        conditions, parameters = filter_conditions(filter)
+        where = " AND ".join(["w.collection_id = %s", "w.word = ANY(%s)", *conditions])
+        with self._pool.connection() as connection:
+            # The three reads must see one state of the collection, so that a write
+            # between them cannot give counts that disagree with the totals.
+            connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            totals = connection.execute(
+                "SELECT id, document_count, word_count FROM collections WHERE name = %s",
+                (collection_name,),
+            ).fetchone()
+            if totals is None:
+                raise CollectionNotFoundError(collection_name)
+            collection_id, document_count, word_count = totals
+            rows = connection.execute(
+                "SELECT w.document_id, d.word_count, w.word, w.count FROM word_counts w"
+                " JOIN documents d"
+                " ON d.collection_id = w.collection_id AND d.id = w.document_id"
+                f" WHERE {where}",
+                (collection_id, words, *parameters),
+            ).fetchall()
+            # Counted over the whole collection, whatever the filter, as BM25 defines
+            # it. Counted at each search, so a deleted document leaves no trace.
+            holding = connection.execute(
+                "SELECT word, count(*) FROM word_counts"
+                " WHERE collection_id = %s AND word = ANY(%s) GROUP BY word",
+                (collection_id, words),
+            ).fetchall()
+        lengths: dict[str, int] = {}
+        counts: dict[str, dict[str, int]] = {}
+        for document_id, length, word, count in rows:
+            lengths[document_id] = length
+            counts.setdefault(document_id, {})[word] = count
+        documents = [
+            DocumentWordCounts(document_id, lengths[document_id], counts[document_id])
+            for document_id in lengths
+        ]
+        return documents, CollectionWordCounts(document_count, word_count, dict(holding))
+
+    def read_documents(
+        self, collection_name: str, ids: Sequence[str]
+    ) -> dict[str, Document]:
+        """The documents with the given ids that exist, by id."""
+        with self._pool.connection() as connection:
+            collection_id = _collection_id(connection, collection_name)
+            rows = connection.execute(
+                "SELECT id, text, metadata FROM documents"
+                " WHERE collection_id = %s AND id = ANY(%s)",
+                (collection_id, list(ids)),
+            ).fetchall()
+        return {row[0]: Document(*row) for row in rows}
+
+
+def _collection_id(connection: psycopg.Connection, name: str) -> int:
+    row = connection.execute(
+        "SELECT id FROM collections WHERE name = %s", (name,)
+    ).fetchone()
+    if row is None:
+        raise CollectionNotFoundError(name)
+    return row[0]
+
+
+def _lock_collection(connection: psycopg.Connection, name: str) -> tuple[int, int]:
+    """The id and vector length of a collection, whose row is locked for the write."""
+    # The lock makes two writes to one collection run one after the other, so each
+    # changes the totals from the values the other left.
+    row = connection.execute(
+        "SELECT id, vector_length FROM collections WHERE name = %s FOR UPDATE", (name,)
+    ).fetchone()
+    if row is None:
+        raise CollectionNotFoundError(name)
+    return row
+
+
+def _delete_rows(
+    connection: psycopg.Connection, collection_id: int, ids: Sequence[str]
+) -> tuple[int, int]:
+    """Delete documents, and return how many existed and how many words they held."""
+    rows = connection.execute(
+        "DELETE FROM documents WHERE collection_id = %s AND id = ANY(%s)"
+        " RETURNING word_count",
+        (collection_id, list(ids)),
+    ).fetchall()
+    return len(rows), sum(row[0] for row in rows)
+
+
+def _insert_rows(
+    connection: psycopg.Connection,
+    collection_id: int,
+    documents: Sequence[DocumentToStore],
+) -> None:
+    with connection.cursor() as cursor:
+        cursor.executemany(
+            "INSERT INTO documents"
+            " (collection_id, id, text, metadata, embedding, word_count)"
+            " VALUES (%s, %s, %s, %s, %s, %s)",
+            [
+                (
+                    collection_id,
+                    entry.document.id,
+                    entry.document.text,
+                    Jsonb(dict(entry.document.metadata)),
+                    Vector(list(entry.embedding)),
+                    sum(entry.word_counts.values()),
+                )
+                for entry in documents
+            ],
+        )
+        cursor.executemany(
+            "INSERT INTO word_counts (collection_id, word, document_id, count)"
+            " VALUES (%s, %s, %s, %s)",
+            [
+                (collection_id, word, entry.document.id, count)
+                for entry in documents
+                for word, count in entry.word_counts.items()
+            ],
+        )
+
+
+def _change_totals(
+    connection: psycopg.Connection, collection_id: int, documents: int, words: int
+) -> None:
+    connection.execute(
+        "UPDATE collections SET document_count = document_count + %s,"
+        " word_count = word_count + %s WHERE id = %s",
+        (documents, words, collection_id),
+    )

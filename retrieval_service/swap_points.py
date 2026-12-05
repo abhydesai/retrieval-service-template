@@ -16,20 +16,30 @@ class Embedder(Protocol):
     """Turns texts into vectors of one length."""
 
     @property
-    def model_name(self) -> str: ...
+    def model_name(self) -> str:
+        """The name of the model, which a collection records."""
+        ...
 
     @property
-    def vector_length(self) -> int: ...
+    def vector_length(self) -> int:
+        """How many numbers each vector holds."""
+        ...
 
-    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]: ...
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        """One vector of length 1 per text, in the order of the texts."""
+        ...
 
-    def embed_query(self, text: str) -> list[float]: ...
+    def embed_query(self, text: str) -> list[float]:
+        """The vector of a query, of length 1."""
+        ...
 
 
 class NameTagger(Protocol):
     """Finds the names in a query."""
 
-    def tag(self, query: str) -> list[str]: ...
+    def tag(self, query: str) -> list[str]:
+        """The names in a query, each as it is written there."""
+        ...
 
 
 class DocumentStore(Protocol):
@@ -45,11 +55,17 @@ class DocumentStore(Protocol):
         """Raises `CollectionExistsError` when the name is taken."""
         ...
 
-    def list_collections(self) -> list[Collection]: ...
+    def list_collections(self) -> list[Collection]:
+        """Every collection, ordered by name."""
+        ...
 
-    def read_collection(self, name: str) -> Collection: ...
+    def read_collection(self, name: str) -> Collection:
+        """One collection by its name."""
+        ...
 
-    def delete_collection(self, name: str) -> None: ...
+    def delete_collection(self, name: str) -> None:
+        """Delete a collection with its documents and word counts."""
+        ...
 
     def upsert_documents(
         self, collection_name: str, documents: Sequence[DocumentToStore]

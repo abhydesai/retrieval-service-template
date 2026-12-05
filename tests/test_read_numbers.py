@@ -91,6 +91,13 @@ def test_a_number_is_read_as_a_quantity_a_code_number_or_a_bare_number(
     assert kinds_and_values(read_numbers(text, unit_words)) == expected
 
 
+def test_the_x_of_a_size_is_not_read_as_a_unit_when_x_is_a_unit_word() -> None:
+    with_x = prepare_unit_words(["x"], {"x": "dimensionless"})
+
+    assert kinds_and_values(read_numbers("18x18", with_x)) == [("bare", 18), ("bare", 18)]
+    assert kinds_and_values(read_numbers("10x zoom", with_x)) == [("quantity", 10)]
+
+
 def test_a_quantity_is_converted_to_the_base_unit_of_its_kind(
     unit_words: dict[str, UnitWord],
 ) -> None:
@@ -110,6 +117,8 @@ def test_a_quantity_is_converted_to_the_base_unit_of_its_kind(
         ("1/2 inch", 0.5),
         ("3.5 inch", 3.5),
         ("3½ inch", 3.5),
+        ("3 ½ inch", 3.5),
+        ("3-½ inch", 3.5),
         ("¾ inch", 0.75),
     ],
 )

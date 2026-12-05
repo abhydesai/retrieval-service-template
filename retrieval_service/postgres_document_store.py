@@ -46,6 +46,10 @@ CREATE INDEX IF NOT EXISTS word_counts_of_a_document
     ON word_counts (collection_id, document_id);
 """
 
+# The number of the advisory lock taken while the tables are created. Any number that
+# the processes of the service share.
+SETUP_LOCK = 7_301_905
+
 COLLECTION_COLUMNS = "name, embedding_model, vector_length, document_count"
 
 
@@ -58,7 +62,11 @@ def _register_vector_type(connection: psycopg.Connection) -> None:
 
 def open_document_store(database_url: str) -> "PostgresDocumentStore":
     """Connect to Postgres, and create the extension and the tables if missing."""
-    with psycopg.connect(database_url, autocommit=True) as connection:
+    with psycopg.connect(database_url) as connection:
+        # Two processes that start together on an empty database would both find the
+        # tables missing and one would fail. The lock, held until the commit, makes
+        # the second wait and then find them.
+        connection.execute("SELECT pg_advisory_xact_lock(%s)", (SETUP_LOCK,))
         connection.execute("CREATE EXTENSION IF NOT EXISTS vector")
         connection.execute(TABLES)
     pool = ConnectionPool(database_url, configure=_register_vector_type, open=True)

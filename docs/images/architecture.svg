@@ -4,7 +4,8 @@
   <desc id="desc">A caller sends a write or a search. A write is checked, each text is
     embedded and split into words, and everything is written in one transaction. A
     search is checked, the numbers and names in the query are read, the search runs as
-    vector, BM25 or hybrid, the guards remove results, and the first k are returned.
+    vector, BM25 or hybrid, the guards remove results or rank them lower, and the
+    first k are returned.
     The embedder, the name tagger and the document store sit behind swap points. The
     document store keeps everything in Postgres with pgvector.</desc>
 
@@ -89,12 +90,12 @@
 
   <rect class="box" x="640" y="388" width="260" height="52" rx="8"/>
   <text class="name" x="770" y="410">4. Guards</text>
-  <text class="what" x="770" y="428">each number and name must appear</text>
+  <text class="what" x="770" y="428">remove or rank lower what lacks them</text>
   <line class="flow" x1="770" y1="440" x2="770" y2="462" marker-end="url(#arrow)"/>
 
   <rect class="box" x="640" y="464" width="260" height="52" rx="8"/>
   <text class="name" x="770" y="486">5. The first k results</text>
-  <text class="what" x="770" y="504">with what the guards read and removed</text>
+  <text class="what" x="770" y="504">with what the guards read and changed</text>
 
   <text class="path-name" x="770" y="536">A search</text>
 

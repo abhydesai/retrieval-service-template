@@ -20,7 +20,7 @@ functions, so that its tests run with nothing started.
 | `number_guard.py` | Whether a text holds every number of a query | No |
 | `name_guard.py` | Whether a text holds every name of a query | No |
 | `filter_conditions.py` | A filter as the conditions of a query | No |
-| `postgres_document_store.py` | The tables, the writes and the two reads the searches need | Yes |
+| `postgres_document_store.py` | The tables, the writes and the reads the searches need | Yes |
 | `retrieval_service.py` | The service object: the write path, the three searches, the guards | Yes |
 | `fastembed_embedder.py` | The embedder | No, but it downloads a model |
 | `gliner_name_tagger.py` | The name tagger, used only when the extra is installed | No, but it downloads a model |
@@ -38,6 +38,9 @@ All are frozen dataclasses in `retrieval_types.py`.
 - `MetadataValue`: a text, a number, true or false, or a list of those.
 - `Document`: `id` (text, not empty), `text` (not empty), `metadata` (a mapping from a
   key to a `MetadataValue`; a key is a text that is not empty).
+- `Collection`: `name`, `embedding_model`, `vector_length`, `document_count`.
+- `DocumentToStore`: a `Document` with its vector and the count of each of its words,
+  as the write path hands it to the store.
 - `SearchRequest`: `query`, `mode` (`vector`, `bm25` or `hybrid`), `k`, `filter` (a
   mapping from a key to one text, number, true or false), `include_metadata`,
   `number_guard` and `name_guard` (each `remove`, `rank_first`, `off` or not given).

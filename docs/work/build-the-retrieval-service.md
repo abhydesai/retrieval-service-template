@@ -1,6 +1,6 @@
 # Build the retrieval service
 
-Status: planned
+Status: in progress
 
 ## What and why
 

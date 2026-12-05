@@ -13,6 +13,7 @@ ai-code-review-findings.answers/
 .env
 
 .venv/
+node_modules/
 __pycache__/
 .pytest_cache/
 .ruff_cache/

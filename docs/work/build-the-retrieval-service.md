@@ -1,0 +1,88 @@
+# Build the retrieval service
+
+Status: planned
+
+## What and why
+
+Build the service that `docs/SPEC.md`, `docs/spec/retrieval-service.md` and
+`docs/spec/evaluation.md` describe. Nothing exists yet beyond the documents.
+
+## Spec
+
+`docs/SPEC.md` and the two files in `docs/spec/`. The rule numbers below are the ones in
+those two files.
+
+## Plan
+
+Each step ends with `npm run check` passing. Each stage is one pull request, with a
+review before its merge.
+
+Stage 1
+
+- [ ] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
+      only, with the agent hooks for Claude Code. A Docker Compose file with the
+      pgvector image, started by `npm run check`. Proof: `npm run check` passes on a
+      placeholder module and a test that reaches Postgres, and the `check` job passes
+      on GitHub. The test also settles two facts the spec rests on: a vector column
+      with no declared length holds vectors of two lengths, and a distance between two
+      lengths is an error. Then delete `docs/agents/START.md` and "Starting a new
+      project" from `AGENTS.md`.
+
+Stage 2, the parts that need no database
+
+- [ ] 2. `retrieval_types.py`, `split_into_words.py`, `score_bm25.py` and
+      `fuse_rankings.py`. Proof: rules 1 to 7.
+- [ ] 3. `read_numbers.py`, `number_guard.py` and `name_guard.py`, with the units of the
+      example settings. Proof: rules 8 to 14.
+- [ ] 4. `evaluation/ranking_metrics.py` and `evaluation/resample_queries.py`. Proof:
+      rules 31 to 35.
+
+Stage 3, the store
+
+- [ ] 5. `swap_points.py`, `filter_conditions.py` and `postgres_document_store.py`: the
+      tables, collections, upsert, delete, and the two reads the searches need. Proof:
+      rules 15 to 23.
+
+Stage 4, the service and the HTTP layer
+
+- [ ] 6. `retrieval_service.py`, with an embedder and a name tagger written in the
+      tests. Proof: rules 24 to 28 and 39.
+- [ ] 7. `service_settings.py`, `service_errors.py`, `service_wiring.py` and
+      `create_app.py`, with `retrieval.example.toml`. Proof: rule 29, and each endpoint
+      called once in process.
+- [ ] 8. `fastembed_embedder.py`, and `gliner_name_tagger.py` behind the extra `ner`.
+      Proof by hand, since the tests download no model: the server is started, a
+      collection is made, and a search returns results; the same with the extra
+      installed, with a tagged name in the reply. Rule 30.
+
+Stage 5, the example and the evaluation
+
+- [ ] 9. `wands_example/`: the reader, the mini set in `data/wands-mini/` with the
+      data set's license, and the download command. Proof: rules 36 and 37.
+- [ ] 10. `evaluation/run_evaluation.py` and `evaluation/render_report.py`. Proof:
+      rule 38. By hand, the run on the full set, with its report, its time and the
+      public NDCG figures for WANDS beside it.
+
+Stage 6
+
+- [ ] 11. The README: how to start Postgres and the server, how to load documents and
+      search, how to run the evaluation, the swap points and the files, with the
+      report of the full run. The architecture diagram is checked against the code.
+      Proof: on a fresh clone, the README's steps alone load the mini set and return a
+      search result. Also `docs/agents/START.md`, written for someone who starts a
+      project from this template, with a "Starting a new project" section in
+      `AGENTS.md` that points to it.
+- [ ] 12. The first version, cut as `AGENTS.md` describes.
+
+## Open questions
+
+- This machine has no Docker, so `npm run check` cannot start Postgres here until one
+  is installed.
+- Whether the repo gets the paid review workflow the other templates have.
+
+## Notes for the next session
+
+The design decisions are in `docs/DECISIONS.md`. The last entry lists choices made
+while the spec was written, which the user has not yet confirmed. Not yet checked: that
+a pgvector column with no declared length behaves as pgvector's README says (step 1
+checks it), and the time and memory of a run on the full WANDS set.

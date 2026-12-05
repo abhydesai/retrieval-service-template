@@ -1,0 +1,20 @@
+panels/
+briefs/
+
+# The findings file of ai-code-review, and the reviewers' answers it saves beside it.
+ai-code-review-findings.json
+ai-code-review-findings.answers/
+
+# Only the shared settings file under .claude/ is tracked.
+.claude/*
+!.claude/settings.json
+
+# The database's address. `.env.example` lists the names.
+.env
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/

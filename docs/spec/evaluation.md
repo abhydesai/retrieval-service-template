@@ -1,0 +1,95 @@
+# Evaluation
+
+How the three ways of searching are compared on a data set with graded labels, and the
+WANDS example the comparison is run on.
+
+## What it measures
+
+A data set gives documents, queries and labels. A label says how well one document fits
+one query, as a grade: 2, 1 or 0.
+
+The evaluation loads the documents into a collection, runs every query through vector
+search, search by words and hybrid search, takes the first 10 results of each, and
+scores them against the labels. It runs in process, through the service object, with no
+server started. It needs Postgres running and the embedding model.
+
+| Metric | What it is |
+|---|---|
+| NDCG at 10 | The discounted gain of the 10 results, divided by the gain of the best possible 10 for that query. A result's gain is its grade, discounted by log2 of its rank plus 1 |
+| Precision at 10 | The number of the 10 results with grade 2 or 1, divided by 10 |
+| Labelled share | The number of the 10 results that have any label for the query, divided by 10 |
+
+- A result with no label for the query counts as grade 0. The labelled share shows how
+  much of each score rests on that.
+- A search that returns fewer than 10 results is still divided by 10.
+- A query with no label of grade 2 or 1 is left out of the means and counted, because
+  no ranking can score above 0 on it.
+- Recall at 10 is not reported. A query in the example can have thousands of fitting
+  documents, so the best possible 10 would still score near zero.
+
+## What it reports
+
+- A table with one row per way of searching: the mean of each metric over the queries,
+  the number of queries in the mean and the number left out.
+- For each pair of ways, the difference of their mean NDCG at 10 with a 95% range. The
+  range comes from resampling the queries with replacement 1,000 times with a fixed
+  seed, taking both ways' scores for the same resampled queries each time. A range that
+  holds 0 means the data does not separate the two ways.
+- For the queries in which the number guard read a number, the same table with the
+  guard set to `remove`, to `rank_first` and to `off`. The same for the queries with a tagged name, when a name
+  tagger is installed.
+
+## Modules
+
+| Module | What it holds | Needs the database |
+|---|---|---|
+| `evaluation/ranking_metrics.py` | NDCG, precision and the labelled share of one ranking | No |
+| `evaluation/resample_queries.py` | The range on a difference of two means | No |
+| `evaluation/run_evaluation.py` | Loading a data set, running the queries and building the report | Yes |
+| `evaluation/render_report.py` | The report as text | No |
+
+These hold nothing from any one data set. A data set reaches them through a reader that
+gives documents, queries and grades.
+
+## The WANDS example
+
+[WANDS](https://github.com/wayfair/WANDS) is a public data set of furniture search
+queries from Wayfair, under the MIT license. The download pins commit `3b74dcf`.
+
+| | Full set | Mini set in the repo |
+|---|---|---|
+| Queries | 480 | 30 |
+| Labels | 233,448 | 1,113 |
+| Products | 42,994 | 1,093 |
+
+The reader is in `wands_example/`, outside the package, and the package never imports
+it.
+
+- A product becomes one document. Its text is the name, the class, the category path
+  and the description, with the attributes appended at the end.
+- The attributes are also its metadata, one key per attribute. A key that appears more
+  than once keeps its values as a list. A pair with an empty key or an empty value is
+  dropped.
+- The labels Exact, Partial and Irrelevant become the grades 2, 1 and 0.
+
+The mini set is in `data/wands-mini/`. It holds the first 30 queries, and for each
+query at most 15 products of each label. Its scores show that the run works. They
+cannot be compared with scores on the full set, because most of each query's products
+are left out.
+
+`uv run python -m wands_example.download` downloads the full set into a folder beside
+the repo. The run on the full set is done by hand and its report is recorded in the
+README. It is not part of the tests.
+
+## Rules
+
+| Rule | Needs the database |
+|---|---|
+| 31. NDCG at 10 of a ranking equals a value worked by hand, with a result that has no label counted as 0 | No |
+| 32. NDCG at 10 is 1 for the best possible order and 0 when no result has a grade above 0 | No |
+| 33. Precision at 10 and the labelled share are divided by 10 when fewer than 10 results are returned | No |
+| 34. A query with no label of grade 2 or 1 is left out of every mean and is counted | No |
+| 35. The range on a difference is the same on every run, and holds 0 when the two ways have the same scores | No |
+| 36. The reader keeps a repeated attribute key as a list, and drops a pair with an empty key or value | No |
+| 37. The reader appends the attributes after the description | No |
+| 38. The evaluation on the mini set runs to the end and reports all three ways | Yes |

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" width="960" height="680"
+     role="img" aria-labelledby="title desc">
+  <title id="title">The path of a write and of a search through the service</title>
+  <desc id="desc">A caller sends a write or a search. A write is checked, each text is
+    embedded and split into words, and everything is written in one transaction. A
+    search is checked, the numbers and names in the query are read, the search runs as
+    vector, BM25 or hybrid, the guards remove results, and the first k are returned.
+    The embedder, the name tagger and the document store sit behind swap points. The
+    document store keeps everything in Postgres with pgvector.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+            markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f2937"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+             fill: #111827; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .name { font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .what { font-size: 12px; fill: #4b5563; text-anchor: middle; }
+      .small { font-size: 11px; fill: #4b5563; }
+      .path-name { font-size: 12px; font-weight: 600; fill: #4b5563;
+                   text-anchor: middle; }
+      .box { fill: #ffffff; stroke: #1f2937; stroke-width: 1.5; }
+      .flow { stroke: #1f2937; stroke-width: 1.5; fill: none; }
+      .swap { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.2; }
+      .swap-name { font-size: 13px; font-weight: 600; fill: #3730a3;
+                   text-anchor: middle; }
+      .swap-what { font-size: 11px; fill: #3730a3; text-anchor: middle; }
+      .swap-link { stroke: #6366f1; stroke-width: 1.2; stroke-dasharray: 3 3; }
+      .database { fill: #fff7ed; stroke: #ea580c; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect width="960" height="680" fill="#ffffff"/>
+
+  <!-- The caller -->
+  <rect class="box" x="360" y="20" width="240" height="52" rx="8"/>
+  <text class="name" x="480" y="43">Caller</text>
+  <text class="what" x="480" y="61">JSON over HTTP</text>
+  <path class="flow" d="M420 72 V98 H190 V158" marker-end="url(#arrow)"/>
+  <path class="flow" d="M540 72 V98 H770 V158" marker-end="url(#arrow)"/>
+  <text class="mono" x="200" y="116" font-size="12">POST /collections/{name}/documents</text>
+  <text class="mono" x="760" y="116" font-size="12" text-anchor="end">POST /collections/{name}/search</text>
+
+  <!-- The service -->
+  <rect x="30" y="126" width="900" height="418" rx="12" fill="#f6f8fa" stroke="#d0d7de"
+        stroke-width="1.5"/>
+  <text x="50" y="148" font-size="13" font-weight="600" fill="#4b5563">Retrieval service</text>
+
+  <!-- The write path -->
+  <rect class="box" x="70" y="160" width="240" height="52" rx="8"/>
+  <text class="name" x="190" y="182">1. Check the request</text>
+  <text class="what" x="190" y="200">an invalid document refuses all</text>
+  <line class="flow" x1="190" y1="212" x2="190" y2="234" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="70" y="236" width="240" height="52" rx="8"/>
+  <text class="name" x="190" y="258">2. Embed each text</text>
+  <text class="what" x="190" y="276">the model reads up to its limit</text>
+  <line class="flow" x1="190" y1="288" x2="190" y2="310" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="70" y="312" width="240" height="52" rx="8"/>
+  <text class="name" x="190" y="334">3. Split into words</text>
+  <text class="what" x="190" y="352">and count each word</text>
+  <line class="flow" x1="190" y1="364" x2="190" y2="386" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="70" y="388" width="240" height="52" rx="8"/>
+  <text class="name" x="190" y="410">4. Write</text>
+  <text class="what" x="190" y="428">the whole request in one transaction</text>
+
+  <text class="path-name" x="190" y="470">A write</text>
+
+  <!-- The search path -->
+  <rect class="box" x="640" y="160" width="260" height="52" rx="8"/>
+  <text class="name" x="770" y="182">1. Check the request</text>
+  <text class="what" x="770" y="200">the way of searching is named</text>
+  <line class="flow" x1="770" y1="212" x2="770" y2="234" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="640" y="236" width="260" height="52" rx="8"/>
+  <text class="name" x="770" y="258">2. Read the query</text>
+  <text class="what" x="770" y="276">its numbers and its names</text>
+  <line class="flow" x1="770" y1="288" x2="770" y2="310" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="640" y="312" width="260" height="52" rx="8"/>
+  <text class="name" x="770" y="334">3. Search</text>
+  <text class="what" x="770" y="352">vector, BM25 or hybrid, with the filter</text>
+  <line class="flow" x1="770" y1="364" x2="770" y2="386" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="640" y="388" width="260" height="52" rx="8"/>
+  <text class="name" x="770" y="410">4. Guards</text>
+  <text class="what" x="770" y="428">each number and name must appear</text>
+  <line class="flow" x1="770" y1="440" x2="770" y2="462" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="640" y="464" width="260" height="52" rx="8"/>
+  <text class="name" x="770" y="486">5. The first k results</text>
+  <text class="what" x="770" y="504">with what the guards read and removed</text>
+
+  <text class="path-name" x="770" y="536">A search</text>
+
+  <!-- The swap points -->
+  <rect class="swap" x="390" y="180" width="180" height="46" rx="6"/>
+  <text class="swap-name" x="480" y="200">Name tagger</text>
+  <text class="swap-what" x="480" y="216">GLiNER small, optional</text>
+  <line class="swap-link" x1="640" y1="262" x2="570" y2="208"/>
+
+  <rect class="swap" x="390" y="268" width="180" height="46" rx="6"/>
+  <text class="swap-name" x="480" y="288">Embedder</text>
+  <text class="swap-what" x="480" y="304">bge-small-en-v1.5, local</text>
+  <line class="swap-link" x1="310" y1="262" x2="390" y2="286"/>
+  <line class="swap-link" x1="640" y1="332" x2="570" y2="296"/>
+
+  <rect class="swap" x="390" y="396" width="180" height="46" rx="6"/>
+  <text class="swap-name" x="480" y="416">Document store</text>
+  <text class="swap-what" x="480" y="432">writes and the searches' reads</text>
+  <line class="flow" x1="310" y1="416" x2="388" y2="418" marker-end="url(#arrow)"/>
+  <line class="flow" x1="640" y1="350" x2="572" y2="408" marker-end="url(#arrow)"/>
+
+  <!-- Postgres -->
+  <line class="flow" x1="480" y1="442" x2="480" y2="578" marker-end="url(#arrow)"/>
+  <rect class="database" x="320" y="580" width="320" height="60" rx="8"/>
+  <text class="name" x="480" y="604">Postgres with pgvector</text>
+  <text class="what" x="480" y="624">texts, metadata, vectors and word counts</text>
+
+  <!-- The key -->
+  <rect class="swap" x="50" y="598" width="26" height="16" rx="3"/>
+  <text class="small" x="84" y="610">A swap point, with what is built</text>
+</svg>

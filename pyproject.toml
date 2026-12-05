@@ -5,7 +5,10 @@ description = "A small retrieval service to start from."
 requires-python = ">=3.12"
 readme = "README.md"
 license = "MIT"
-dependencies = ["psycopg[binary]"]
+dependencies = [
+    "pint>=0.26.2",
+    "psycopg[binary]",
+]
 
 [dependency-groups]
 dev = ["lefthook", "pytest", "pytest-cov", "ruff", "ty"]

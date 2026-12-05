@@ -1,0 +1,51 @@
+# The settings of the retrieval service. Copy this file, change it, and name the copy in
+# the environment variable RETRIEVAL_CONFIG.
+
+[guards]
+number_guard = "remove"    # the default when a request does not say:
+name_guard = "remove"      # "remove", "rank_first" or "off"
+unit_tolerance = 0.01      # quantities with units; bare numbers must be equal
+
+[name_tagger]
+labels = ["brand"]         # what the tagger is asked to find
+threshold = 0.5
+
+[units]
+# A number followed by one of these words is a quantity. A word that is not here is not a
+# unit. Words are compared in lower case.
+words = [
+    # lengths
+    "inch", "inches", "in", "\"", "foot", "feet", "ft", "'", "yard", "yards", "yd",
+    "mm", "cm", "meter", "meters",
+    # weights
+    "ounce", "ounces", "oz", "pound", "pounds", "lb", "lbs", "g", "gram", "grams", "kg",
+    # volumes
+    "quart", "quarts", "qt", "gallon", "gallons", "gal", "ml", "liter", "liters",
+    # times
+    "second", "seconds", "sec", "minute", "minutes", "min", "hour", "hours", "hr",
+    "day", "days", "week", "weeks", "month", "months", "year", "years",
+    # power, voltage and battery capacity
+    "watt", "watts", "w", "kw", "volt", "volts", "v", "mah", "ah", "wh",
+    # data sizes and frequencies
+    "mb", "gb", "tb", "hz", "khz", "mhz", "ghz",
+    # percent
+    "percent", "%",
+]
+
+[units.aliases]
+# A unit word the units library does not read as written, and its name there.
+"\"" = "inch"
+"'" = "foot"
+w = "watt"
+kw = "kilowatt"
+v = "volt"
+mah = "milliampere * hour"
+ah = "ampere * hour"
+wh = "watt * hour"
+mb = "megabyte"
+gb = "gigabyte"
+tb = "terabyte"
+hz = "hertz"
+khz = "kilohertz"
+mhz = "megahertz"
+ghz = "gigahertz"

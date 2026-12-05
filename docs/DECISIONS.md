@@ -253,3 +253,11 @@ differed on 18 queries. No tagger was scored against a list of true names.
   twice in the document. Reading a size as one thing that the document must hold in
   the same form. Both fail a document that gives the size another way. As chosen,
   "18 x 20" passes for "18x18".
+
+### 2026-12-05: the example has a command that loads its documents into a running server
+
+- Why: a user of the template needs to see how a caller fills the service, and the
+  README's steps need a command that does it. The command sends the documents over
+  HTTP in batches, as a caller would.
+- Rejected or not built: a loading command in the package. Reading files of one
+  format belongs to the example.

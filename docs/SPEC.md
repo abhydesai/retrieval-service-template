@@ -102,7 +102,7 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | A number guard, set in the settings and in a request to remove a result, to rank it lower, or off | Extra |
 | A name guard with a name tagger, installed as an optional extra | Extra |
 | An evaluation that compares the three ways of searching against graded labels | Extra |
-| The WANDS example: a mini set in the repo and a command that downloads the full set | Extra |
+| The WANDS example: a mini set in the repo, a command that loads it into a running server, and a command that downloads the full set | Extra |
 
 ## Not built, and where each attaches
 

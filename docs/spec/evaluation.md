@@ -77,6 +77,12 @@ query at most 15 products of each label. Its scores show that the run works. The
 cannot be compared with scores on the full set, because most of each query's products
 are left out.
 
+`uv run python -m wands_example.load` fills a running server with the example. It
+reads the products through the reader, creates a collection, and sends the documents
+to `POST /collections/{name}/documents` in batches of 1,000, the limit of one upsert.
+It loads the mini set, or the full set when given its folder. The package has no
+loading command of its own, because reading files of one format belongs to the example.
+
 `uv run python -m wands_example.download` downloads the full set into a folder beside
 the repo. The run on the full set is done by hand and its report is recorded in the
 README. It is not part of the tests.

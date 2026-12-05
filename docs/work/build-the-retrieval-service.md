@@ -58,7 +58,8 @@ Stage 4, the service and the HTTP layer
 Stage 5, the example and the evaluation
 
 - [ ] 9. `wands_example/`: the reader, the mini set in `data/wands-mini/` with the
-      data set's license, and the download command. Proof: rules 36 and 37.
+      data set's license, the download command and the load command. Proof: rules 36
+      and 37, and by hand, the load command fills a running server with the mini set.
 - [ ] 10. `evaluation/run_evaluation.py` and `evaluation/render_report.py`. Proof:
       rule 38. By hand, the run on the full set, with its report, its time and the
       public NDCG figures for WANDS beside it.

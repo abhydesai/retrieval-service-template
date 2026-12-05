@@ -98,7 +98,7 @@ def test_the_ranking_keeps_the_first_results_up_to_the_limit_of_one_search() -> 
         document_count=200, word_count=800, documents_holding={"chair": 105}
     )
 
-    ranking = rank_by_bm25(["chair"], documents, collection)
+    ranking = rank_by_bm25(["chair"], reversed(documents), collection)
 
     assert [document_id for document_id, _ in ranking] == [
         f"{number:03}" for number in range(RESULTS_PER_SEARCH)

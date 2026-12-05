@@ -12,10 +12,11 @@ THOUSANDS_COMMA = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
 # The x of a size such as "18x18".
 X_BETWEEN_NUMBERS = re.compile(r"(?<=\d)x(?=\d)")
 # A fraction, with a whole number before it or not, or a whole or decimal number. The
-# lookbehinds keep a match from starting inside a number.
+# lookbehinds keep a match from starting inside a number. A decimal may start with its
+# point, as in ".5", but not after a letter or digit, as in "no.5".
 NUMBER = re.compile(
     r"(?<!\d)(?<!\d\.)(?:(?:(?P<whole>\d+)[ -])?(?P<over>\d+)/(?P<under>[1-9]\d*)"
-    r"|(?P<plain>\d+(?:\.\d+)?))"
+    r"|(?P<plain>\d+(?:\.\d+)?|(?<![^\W_])\.\d+))"
 )
 # What may follow a number as its unit: a word after an optional space or hyphen, or a
 # mark directly after it. A mark before a letter is an apostrophe, as in "the 90's".

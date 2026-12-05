@@ -68,6 +68,8 @@ def test_every_unit_word_of_the_example_settings_is_read_as_the_kind_it_is_liste
         ("1,299 dollars", [("bare", 1299)]),
         ("18x18 pillow", [("bare", 18), ("bare", 18)]),
         ("a desk from the 90's", [("bare", 90)]),
+        (".5 inch pipe", [("quantity", 0.5)]),
+        ("perfume no.5", [("bare", 5)]),
         ("no number here", []),
     ],
 )

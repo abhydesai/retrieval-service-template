@@ -1,5 +1,6 @@
 """Whether a text holds every number of a query."""
 
+import math
 from collections.abc import Mapping, Sequence
 
 from retrieval_service.read_numbers import NumberRead, UnitWord, read_numbers
@@ -35,5 +36,7 @@ def _same_quantity(wanted: NumberRead, found: NumberRead, unit_tolerance: float)
         return False
     if wanted.in_base_unit is None or found.in_base_unit is None:
         return False
-    larger = max(wanted.in_base_unit, found.in_base_unit)
-    return abs(wanted.in_base_unit - found.in_base_unit) <= unit_tolerance * larger
+    apart = abs(wanted.in_base_unit - found.in_base_unit)
+    allowed = unit_tolerance * max(wanted.in_base_unit, found.in_base_unit)
+    # isclose keeps a pair exactly at the tolerance, which rounding would put outside.
+    return apart <= allowed or math.isclose(apart, allowed)

@@ -92,4 +92,5 @@ number guard read its unit words. Its unit list was written for this template an
 not been checked against a data set: "in" after a number is read as inches also where
 it is the preposition. `npm run check` passes on this machine since Docker was
 installed. By hand, the numbers of the 44 WANDS queries that hold a digit were read
-with the example's unit words, and each was read as the spec's table gives.
+with the example's unit words. I compared each reading by eye with the three kinds of
+number the spec defines, and found none read as the wrong kind.

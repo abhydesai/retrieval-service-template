@@ -67,6 +67,11 @@ The store creates these at startup if they do not exist.
   in one transaction. The collection's row is locked for the write, so two writes to
   one collection run one after the other.
 - No table is created or dropped while the service runs.
+- When one upsert holds an id twice, the last one is kept.
+
+The store gives the searches three reads: the ids and scores of the nearest documents,
+the word counts BM25 needs, and the documents of given ids, from which the service
+takes the texts and the metadata of the results.
 
 ## Swap points
 
@@ -79,8 +84,8 @@ The store creates these at startup if they do not exist.
 
 - The embedder has one method for a query and one for documents because many models
   prepare the two differently. The built embedder gives the same vector from both.
-- Vectors have length 1. A vector of all zeros is refused, because cosine is not defined
-  for it.
+- Vectors have unit norm: the squares of a vector's numbers sum to 1. A vector of all
+  zeros is refused, because cosine is not defined for it.
 - With no name tagger installed the service starts, the name guard does nothing, and
   `GET /healthz` says so.
 

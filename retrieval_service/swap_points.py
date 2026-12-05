@@ -26,11 +26,11 @@ class Embedder(Protocol):
         ...
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        """One vector of length 1 per text, in the order of the texts."""
+        """One vector of unit norm per text, in the order of the texts."""
         ...
 
     def embed_query(self, text: str) -> list[float]:
-        """The vector of a query, of length 1."""
+        """The vector of a query, of unit norm."""
         ...
 
 

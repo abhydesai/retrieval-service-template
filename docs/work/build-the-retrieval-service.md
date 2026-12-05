@@ -30,11 +30,11 @@ Stage 1
 
 Stage 2, the parts that need no database
 
-- [ ] 2. `retrieval_types.py`, `split_into_words.py`, `score_bm25.py` and
+- [x] 2. `retrieval_types.py`, `split_into_words.py`, `score_bm25.py` and
       `fuse_rankings.py`. Proof: rules 1 to 7.
 - [ ] 3. `read_numbers.py`, `number_guard.py` and `name_guard.py`, with the units of the
       example settings. Proof: rules 8 to 14.
-- [ ] 4. `evaluation/ranking_metrics.py` and `evaluation/resample_queries.py`. Proof:
+- [x] 4. `evaluation/ranking_metrics.py` and `evaluation/resample_queries.py`. Proof:
       rules 31 to 35.
 
 Stage 3, the store
@@ -77,8 +77,7 @@ Stage 6
 
 ## Open questions
 
-- This machine has no Docker, so `npm run check` cannot start Postgres here until one
-  is installed. Until then the tests run only in the `check` job on GitHub.
+None.
 
 ## Notes for the next session
 
@@ -86,3 +85,5 @@ The design decisions are in `docs/DECISIONS.md`. Step 1's test settled the pgvec
 facts: a column with no declared length holds vectors of two lengths, a distance
 between two lengths is an error, and a search over the rows of one length works. Not
 yet checked: the time and memory of a run on the full WANDS set.
+
+`npm run check` passes on this machine since Docker was installed.

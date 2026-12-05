@@ -20,6 +20,11 @@ THOUSANDS_COMMA = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
 # The x of a size such as "18x18" or "18x 20". It is replaced by a mark that no unit word
 # can be, so that the numbers beside it are read apart: "18x1/2" is 18 and 0.5, not
 # 18 1/2, and the 18 is not a quantity when "x" is a unit word.
+# Spaces are allowed around the x so that "18 x 20" is a size. The same rule takes the
+# X of a code that follows a number for the x of a size: in "models X18 X20" the 20 is
+# read as a bare number, not a code number. That is accepted. A pattern cannot tell the
+# two apart, and narrowing it would misread another spelling, as the module's
+# docstring says.
 X_BETWEEN_NUMBERS = re.compile(r"(?<=\d)\s*x\s*(?=\.?\d)")
 # A fraction written as one mark, such as "½", with the space or hyphen that joins it
 # to a whole number before it. It is rewritten as " 1/2", so "3½", "3 ½" and "3-½" all

@@ -79,8 +79,8 @@ The store creates these at startup if they do not exist.
 
 - The embedder has one method for a query and one for documents because many models
   prepare the two differently. The built embedder gives the same vector from both.
-- Vectors have length 1. A vector of all zeros is refused, because cosine is not defined
-  for it.
+- Vectors have unit norm: the squares of a vector's numbers sum to 1. A vector of all
+  zeros is refused, because cosine is not defined for it.
 - With no name tagger installed the service starts, the name guard does nothing, and
   `GET /healthz` says so.
 

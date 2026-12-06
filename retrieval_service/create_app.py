@@ -1,6 +1,8 @@
 """The HTTP layer: the endpoints over the service, and every error in one shape."""
 
 import logging
+from collections.abc import AsyncGenerator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any
 
@@ -18,6 +20,7 @@ from retrieval_service.retrieval_types import (
     MetadataValue,
     SearchMode,
     SearchRequest,
+    SearchResult,
 )
 from retrieval_service.service_errors import (
     STORE_UNAVAILABLE_CODE,
@@ -72,12 +75,24 @@ class SearchToRun(_Body):
         return guard
 
 
-def create_app(service: RetrievalService) -> FastAPI:
-    """The app whose endpoints call one service."""
+def create_app(
+    service: RetrievalService, at_shutdown: Callable[[], None] | None = None
+) -> FastAPI:
+    """The app whose endpoints call one service.
+
+    `at_shutdown` is called when the server stops, after its last request.
+    """
     # The bodies above check only the kind of each value. The limits, the empty texts
     # and a collection's name are checked by the service, which raises
     # `InvalidRequestError`, so a caller of the library is refused the same requests.
-    app = FastAPI(title="Retrieval service")
+
+    @asynccontextmanager
+    async def call_at_shutdown(app: FastAPI) -> AsyncGenerator[None]:
+        yield
+        if at_shutdown is not None:
+            at_shutdown()
+
+    app = FastAPI(title="Retrieval service", lifespan=call_at_shutdown)
     _reply_to_errors(app)
 
     @app.get("/healthz")
@@ -110,13 +125,25 @@ def create_app(service: RetrievalService) -> FastAPI:
     @app.post("/collections/{name}/search")
     def search(name: str, body: SearchToRun) -> dict[str, Any]:
         reply = service.search(name, SearchRequest(**body.model_dump()))
-        results = [asdict(result) for result in reply.results]
-        if not body.include_metadata:
-            for result in results:
-                del result["metadata"]
-        return {"results": results, "guards": asdict(reply.guards)}
+        return {
+            "results": [_result_as_json(result) for result in reply.results],
+            "guards": asdict(reply.guards),
+        }
 
     return app
+
+
+def _result_as_json(result: SearchResult) -> dict[str, Any]:
+    """A result with the key `metadata` only when the request asked for it."""
+    as_json: dict[str, Any] = {
+        "id": result.id,
+        "score": result.score,
+        "text": result.text,
+    }
+    if result.metadata is not None:
+        # A store may give a mapping that is not a dict.
+        as_json["metadata"] = dict(result.metadata)
+    return as_json
 
 
 def _error_reply(status: int, code: str, message: str) -> JSONResponse:

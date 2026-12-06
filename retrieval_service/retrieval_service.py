@@ -107,6 +107,8 @@ class RetrievalService:
     def delete_documents(self, collection_name: str, ids: Sequence[str]) -> int:
         """Delete documents by id, and return how many existed."""
         _check_count(len(ids), "ids")
+        if not all(ids):
+            raise InvalidRequestError("an id to delete is empty")
         self._check_embedder(collection_name)
         return self._store.delete_documents(collection_name, ids)
 

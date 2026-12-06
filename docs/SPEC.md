@@ -115,7 +115,7 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | A number guard, set in the settings and in a request to remove a result, to rank it lower, or off | Extra |
 | A name guard with a name tagger, installed as an optional extra | Extra |
 | An evaluation that compares the three ways of searching against graded labels | Extra |
-| The WANDS example: a mini set in the repo, a command that loads it into a running server, and a command that downloads the full set | Extra |
+| The WANDS example: a mini set in the repo, a command that loads it into a running server, a command that runs the evaluation on it, and a command that downloads the full set | Extra |
 
 ## Not built, and where each attaches
 
@@ -124,7 +124,7 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | An approximate vector index | An index made per collection in the store, over the vector column cast to the collection's length |
 | Splitting a long document into pieces | The caller, before the upsert: each piece is sent as its own document with the parent's id in its metadata |
 | A count of documents cut at the embedding model's limit | A method on `Embedder`, reported in the upsert's reply |
-| Another embedding model, or one called over a network | A new class that implements `Embedder`, named in the wiring function |
+| Another embedding model, or one called over a network | A new class that implements `Embedder`, made in `start_server.py` in place of the built one |
 | Vectors supplied by the caller | A field on the upsert and search requests, checked against the collection's length |
 | A check for a new document that contradicts a stored one | The caller, before the upsert: it searches the collection for the documents nearest to the new one, has a model judge each pair, and decides whether to send the write |
 | A reranker over the first results | In the service, after the guards and before the cut to k |
@@ -132,7 +132,7 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | Stemming and stop words | The function that splits a text into words |
 | BM25 scored inside the database | The store's method that returns word counts, replaced by one that returns scores |
 | A guard applied inside the query, so that k results are found when they exist beyond the first 100 | Numbers and names stored per document at the upsert, and a condition in the store's queries |
-| Another name tagger, such as a list of known names | A new class that implements `NameTagger`, named in the wiring function |
+| Another name tagger, such as a list of known names | A new class that implements `NameTagger`, made in `start_server.py` in place of the built one |
 | Callers' keys and rate limits | Middleware where the app is created |
 | Pages of results | A field on the search request, applied at the cut to k |
 | Several databases, or a store other than Postgres | A new class that implements `DocumentStore`, named in the wiring function |

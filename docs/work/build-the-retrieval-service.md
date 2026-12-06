@@ -71,9 +71,10 @@ then the mini set's files. The review reads its list of files to leave out from
       rule 38. By hand, the run on the full set, with its report, its time and the
       public NDCG figures for WANDS beside it.
 
-Stage 6
+Stage 6. It is two pull requests, step 11 and then step 12, because a version is cut
+in a pull request of its own.
 
-- [ ] 11. The README: how to start Postgres and the server, how to load documents and
+- [x] 11. The README: how to start Postgres and the server, how to load documents and
       search, how to run the evaluation, the swap points and the files, with the
       report of the full run. The architecture diagram is checked against the code.
       Proof: on a fresh clone, the README's steps alone load the mini set and return a
@@ -193,8 +194,12 @@ The 44 queries in which the number guard read a number:
 | off | bm25 | 0.639 | 0.691 | 0.805 |
 | off | hybrid | 0.740 | 0.793 | 0.855 |
 
-On these 44 queries the guard set to `remove` scored lowest in every way. Why has not
-been checked. The first table was run with `remove`, so its figures include that loss.
+On these 44 queries the guard set to `remove` scored lowest in every way. The first
+table was run with `remove`, so its figures include that loss. Checked in step 11 with
+`text_holds_every_number` on every labelled product of the 44 queries: the guard fails
+45 of the 625 products labelled Exact, 5,938 of the 8,700 labelled Partial and 2,780 of
+the 6,385 labelled Irrelevant. The metrics count a Partial product as fitting, so the
+loss comes from the Partial products the guard removes.
 
 The public figures, from the README of
 [cocco-byte/rag-product-search](https://github.com/cocco-byte/rag-product-search), read
@@ -210,3 +215,18 @@ on Dec 5 2026. Its code has not been read.
 They are scored on 257 of the 480 queries, with only the shopper-facing attributes
 embedded and no guard, so they are not the same measurement as this run's. Step 11
 records the report in the README.
+
+Step 11's proof by hand, on this machine: the branch was cloned into an empty folder,
+and the commands of "Run it" in the README were run there as written. The server
+started, the load sent the mini set's 1,093 documents, and the search for "smart
+coffee table" returned three results, the first the product "smart coffee table with
+storage". The evaluation on the mini set printed its report there too. The embedding
+model's file was already in this machine's cache, so its download was not part of the
+proof. The requests of "Search your own documents" were sent to a running server, and
+the reply printed in the README is the one it gave.
+
+The architecture diagram was checked against `retrieval_service.py`. Its boxes and
+their order match the write path. On the search path the diagram and `docs/SPEC.md`
+show the query's numbers and names read before the search, and the code reads them
+after it, in `_apply_guards`. The reply is the same either way, so neither was changed.
+

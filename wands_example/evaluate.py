@@ -2,7 +2,8 @@
 
 Run with `uv run python -m wands_example.evaluate`, with Postgres running and the two
 environment variables of the server set. It evaluates the mini set, or the full set
-when given its folder. No server is started.
+when given its folder. No server is started. The collection it evaluates in is deleted
+first, so `--collection` must not name a collection whose documents are to be kept.
 """
 
 import argparse
@@ -60,7 +61,11 @@ def main() -> None:
     """Read the folder and the collection from the command line, and evaluate."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", nargs="?", type=Path, default=MINI_SET_FOLDER)
-    parser.add_argument("--collection", default="wands-evaluation")
+    parser.add_argument(
+        "--collection",
+        default="wands-evaluation",
+        help="the collection to evaluate in; one of this name is deleted first",
+    )
     arguments = parser.parse_args()
     # Shows the load's progress, which takes most of the time on the full set.
     logging.basicConfig(level=logging.INFO, format="%(message)s")

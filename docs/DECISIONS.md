@@ -340,3 +340,10 @@ differed on 18 queries. No tagger was scored against a list of true names.
   reply is the same either way, so the documents keep the order that is easier to
   follow.
 
+### 2026-12-05: the review runs by hand, not from a workflow on each pull request
+
+- Why: a repo made from the template inherits the workflow, and without the two model
+  keys in its Actions secrets the review fails on the first pull request. The review
+  by hand in `docs/agents/REVIEW.md` is the one path.
+- Rejected or not built: keeping the workflow; a guard that skips the review when the
+  keys are missing.

@@ -300,8 +300,7 @@ each would attach in the
 | `compose.yaml` | The Postgres with pgvector that the tests and the example use |
 | `package.json`, `pyproject.toml`, `lefthook.yml`, `.gitleaks.toml` | The checks and the pre-commit hook |
 | `.github/workflows/ci.yaml` | The `check` job, which runs `npm run check` on every push |
-| `.github/workflows/review-pull-requests.yaml` | The review of each pull request by `ai-code-review`, which is paid |
-| `.ai-code-review.toml` | The settings of that review: the lock file and the mini set's files are left out of what it reads |
+| `.ai-code-review.toml` | The settings of the review run by hand, as `docs/agents/REVIEW.md` describes: the lock file and the mini set's files are left out of what it reads |
 | `.claude/settings.json` | The hooks for Claude Code |
 | `CHANGELOG.md` | What changed in each version |
 | `LICENSE` | The MIT license |
@@ -313,7 +312,3 @@ hook. `npm run check` runs the formatter check, the linter, the type checker, th
 secrets scan and the tests. It starts the Postgres of `compose.yaml` for the tests,
 and needs Node.js and [gitleaks](https://github.com/gitleaks/gitleaks) as well as uv
 and Docker. `AGENTS.md` says how to work in the repo.
-
-A repo made from this one inherits the review workflow. It needs the Actions secrets
-`OPENROUTER_API_KEY` and `ANTHROPIC_API_KEY`, and each run is paid. Delete
-`.github/workflows/review-pull-requests.yaml` in a repo that does not use it.

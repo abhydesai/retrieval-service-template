@@ -154,6 +154,7 @@ def test_a_search_follows_the_filter_the_guards_and_include_metadata_of_its_body
         # An empty text or id, and a metadata value of a kind not held.
         ("/collections/c/documents", {"documents": [{"id": "a", "text": ""}]}),
         ("/collections/c/documents", {"documents": [{"id": "", "text": "t"}]}),
+        ("/collections/c/documents/delete", {"ids": ["a", ""]}),
         ("/collections/c/search", {"query": "", "mode": "bm25"}),
         (
             "/collections/c/documents",

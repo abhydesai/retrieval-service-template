@@ -18,6 +18,7 @@ from retrieval_service.retrieval_types import (
     MetadataValue,
     SearchMode,
     SearchRequest,
+    SearchResult,
 )
 from retrieval_service.service_errors import (
     STORE_UNAVAILABLE_CODE,
@@ -110,13 +111,25 @@ def create_app(service: RetrievalService) -> FastAPI:
     @app.post("/collections/{name}/search")
     def search(name: str, body: SearchToRun) -> dict[str, Any]:
         reply = service.search(name, SearchRequest(**body.model_dump()))
-        results = [asdict(result) for result in reply.results]
-        if not body.include_metadata:
-            for result in results:
-                del result["metadata"]
-        return {"results": results, "guards": asdict(reply.guards)}
+        return {
+            "results": [_result_as_json(result) for result in reply.results],
+            "guards": asdict(reply.guards),
+        }
 
     return app
+
+
+def _result_as_json(result: SearchResult) -> dict[str, Any]:
+    """A result with the key `metadata` only when the request asked for it."""
+    as_json: dict[str, Any] = {
+        "id": result.id,
+        "score": result.score,
+        "text": result.text,
+    }
+    if result.metadata is not None:
+        # A store may give a mapping that is not a dict.
+        as_json["metadata"] = dict(result.metadata)
+    return as_json
 
 
 def _error_reply(status: int, code: str, message: str) -> JSONResponse:

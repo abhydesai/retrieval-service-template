@@ -45,6 +45,7 @@ def load_documents(
 
 
 def main() -> None:
+    """Read the folder, the server and the collection from the command line, and load."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", nargs="?", type=Path, default=MINI_SET_FOLDER)
     parser.add_argument("--server", default="http://127.0.0.1:8000")

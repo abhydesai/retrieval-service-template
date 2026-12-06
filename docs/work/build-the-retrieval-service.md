@@ -67,7 +67,7 @@ then the mini set's files. The review reads its list of files to leave out from
 - [x] 9. `wands_example/`: the reader, the mini set in `data/wands-mini/` with the
       data set's license, the download command and the load command. Proof: rules 36
       and 37, and by hand, the load command fills a running server with the mini set.
-- [ ] 10. `evaluation/run_evaluation.py` and `evaluation/render_report.py`. Proof:
+- [x] 10. `evaluation/run_evaluation.py` and `evaluation/render_report.py`. Proof:
       rule 38. By hand, the run on the full set, with its report, its time and the
       public NDCG figures for WANDS beside it.
 
@@ -90,8 +90,7 @@ None.
 
 The design decisions are in `docs/DECISIONS.md`. Step 1's test settled the pgvector
 facts: a column with no declared length holds vectors of two lengths, a distance
-between two lengths is an error, and a search over the rows of one length works. Not
-yet checked: the time and memory of a run on the full WANDS set.
+between two lengths is an error, and a search over the rows of one length works.
 
 Step 3 also added `retrieval.example.toml`, which step 7 lists, because the tests of the
 number guard read its unit words. Its unit list was written for this template and has
@@ -161,3 +160,53 @@ of a query and a product, and 14 pairs have two different labels; the reader kee
 the later one. And 29,550 products have an attribute key more than once after the
 empty pairs are dropped; the 32,184 in `docs/DECISIONS.md` also counted a product
 whose only repeated key is the empty one.
+
+Step 10's proof by hand, on this machine, on Dec 5 2026: `uv run python -m
+wands_example.evaluate ../wands-data`, with `retrieval.example.toml` and no name tagger
+installed, so the number guard was set to `remove` and the name guard did nothing. The
+load of the 42,994 products took 1,752 seconds and the 480 queries 206 seconds. A few
+minutes into the load the process held about 7 GB of memory; its peak was not measured.
+
+| Way | NDCG at 10 | Precision at 10 | Labelled share | Queries | Left out |
+| --- | --- | --- | --- | --- | --- |
+| vector | 0.730 | 0.793 | 0.812 | 479 | 1 |
+| bm25 | 0.670 | 0.726 | 0.778 | 479 | 1 |
+| hybrid | 0.748 | 0.805 | 0.839 | 479 | 1 |
+
+| Pair | Difference of the mean NDCG at 10 | 95% range | The range holds 0 |
+| --- | --- | --- | --- |
+| vector minus bm25 | +0.060 | +0.042 to +0.080 | no |
+| vector minus hybrid | -0.018 | -0.029 to -0.005 | no |
+| bm25 minus hybrid | -0.078 | -0.093 to -0.063 | no |
+
+The 44 queries in which the number guard read a number:
+
+| The number guard set to | Way | NDCG at 10 | Precision at 10 | Labelled share |
+| --- | --- | --- | --- | --- |
+| remove | vector | 0.597 | 0.602 | 0.639 |
+| remove | bm25 | 0.577 | 0.595 | 0.652 |
+| remove | hybrid | 0.631 | 0.625 | 0.670 |
+| rank_first | vector | 0.696 | 0.732 | 0.780 |
+| rank_first | bm25 | 0.619 | 0.641 | 0.757 |
+| rank_first | hybrid | 0.700 | 0.707 | 0.775 |
+| off | vector | 0.685 | 0.727 | 0.766 |
+| off | bm25 | 0.639 | 0.691 | 0.805 |
+| off | hybrid | 0.740 | 0.793 | 0.855 |
+
+On these 44 queries the guard set to `remove` scored lowest in every way. Why has not
+been checked. The first table was run with `remove`, so its figures include that loss.
+
+The public figures, from the README of
+[cocco-byte/rag-product-search](https://github.com/cocco-byte/rag-product-search), read
+on Dec 5 2026. Its code has not been read.
+
+| Method | NDCG at 10 |
+| --- | --- |
+| BM25 | 0.696 |
+| Dense, `bge-small` | 0.714 |
+| Hybrid, reciprocal rank fusion | 0.751 |
+| Hybrid with a cross-encoder rerank | 0.763 |
+
+They are scored on 257 of the 480 queries, with only the shopper-facing attributes
+embedded and no guard, so they are not the same measurement as this run's. Step 11
+records the report in the README.

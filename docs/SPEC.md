@@ -60,8 +60,8 @@ made-up parts. The embedder, the name tagger and the command that starts the ser
 are built, and were checked by hand with their models, since the tests download none.
 The example's reader and its three commands are built: the download, the writing of
 the mini set and the load into a running server. The mini set is in
-`data/wands-mini/`, with the data set's license. The evaluation's run is not in the
-repo yet.
+`data/wands-mini/`, with the data set's license. The evaluation's run and its report
+are built, with a command that runs them on the example.
 `docs/work/build-the-retrieval-service.md` holds the build steps. Update this section
 in the change that builds a part.
 

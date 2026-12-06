@@ -73,12 +73,6 @@ and say what stays as it is. Wait for the person to agree to the list. "Swap poi
   [retrieval-service-template](https://github.com/abhydesai/retrieval-service-template),
   version" followed by the version in the template's `CHANGELOG.md`. Write the answers
   on the way of working under "Before the merge" and "Commits and pushes".
-- `.github/workflows/review-pull-requests.yaml`: it runs `ai-code-review` on every pull
-  request, and each run is paid. If the person uses that review, ask them to add
-  `OPENROUTER_API_KEY` and `ANTHROPIC_API_KEY` to the repo's Actions secrets. If not,
-  delete the workflow and `.ai-code-review.toml`, and in `README.md` their rows in
-  "Files". In both cases, remove from `README.md` the paragraph on the inherited
-  workflow under "Change the code".
 - `docs/SPEC.md`: rewrite "What the app does" for this project. Keep the rest, and
   update it in each change that alters how the service works.
 - `docs/DECISIONS.md`: keep it. Its entries say why the service works as it does. Add

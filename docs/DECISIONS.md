@@ -58,10 +58,9 @@ built.
 
 - Why: a deployed service keeps its documents across restarts and serves more than one
   process.
-- Rejected or not built: storage in memory, which every spec of the design panel but
-  one proposed. SQLite with the vectors held in the server's memory, which all four
-  models of a second panel picked for its small install: it does not grow past one
-  process.
+- Rejected or not built: storage in memory, which every draft spec but one proposed.
+  SQLite with the vectors held in the server's memory, which a second round of drafts
+  picked for its small install: it does not grow past one process.
 
 ### 2026-12-05: BM25 is written in the repo, with its counts in Postgres tables
 
@@ -84,7 +83,7 @@ built.
 - Why: fastembed runs the model locally with no PyTorch in the install. Many models
   prepare a query and a document differently, so the interface keeps the two apart.
 - Rejected or not built: `all-MiniLM-L6-v2` through sentence-transformers, which most
-  specs of the design panel proposed and which brings PyTorch.
+  draft specs proposed and which brings PyTorch.
 
 ### 2026-12-05: a metadata value can be a list, and a filter matches a list that holds the value
 

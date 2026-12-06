@@ -77,12 +77,12 @@ it.
   dropped.
 - The labels Exact, Partial and Irrelevant become the grades 2, 1 and 0.
 
-The mini set is in `data/wands-mini/`, in the three files of the full set and in
-their form. It holds the first 30 queries, and for each query at most 15 products of
-each label, in the order of the labels' file. `uv run python -m
-wands_example.write_mini_set` writes it from a downloaded full set. Its scores show
-that the run works. They cannot be compared with scores on the full set, because most
-of each query's products are left out.
+The mini set is in `data/wands-mini/`, in the three files of the full set and in their
+form, with the data set's `LICENSE` file beside them. It holds the first 30 queries, and
+for each query at most 15 products of each label, in the order of the labels' file. `uv
+run python -m wands_example.write_mini_set` writes it from a downloaded full set. Its
+scores show that the run works. They cannot be compared with scores on the full set,
+because most of each query's products are left out.
 
 `uv run python -m wands_example.load` fills a running server with the example. It
 reads the products through the reader, creates a collection, and sends the documents

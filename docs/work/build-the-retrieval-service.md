@@ -64,7 +64,7 @@ Stage 5, the example and the evaluation. Step 9 is two pull requests: the code, 
 then the mini set's files. The review reads its list of files to leave out from
 `main`, so the list has to be merged before the files are in a pull request.
 
-- [ ] 9. `wands_example/`: the reader, the mini set in `data/wands-mini/` with the
+- [x] 9. `wands_example/`: the reader, the mini set in `data/wands-mini/` with the
       data set's license, the download command and the load command. Proof: rules 36
       and 37, and by hand, the load command fills a running server with the mini set.
 - [ ] 10. `evaluation/run_evaluation.py` and `evaluation/render_report.py`. Proof:
@@ -141,18 +141,20 @@ past 512 tokens. The tagger's model is loaded through PyTorch, and its file is 6
 The model tagged "ACME" and not "Gracie Oaks" in "Gracie Oaks desk lamp by ACME", so
 the tags of a query with capitals differ from those of the same query in lower case.
 
-Step 9's first pull request holds the reader, the download, the writer of the mini
-set and the load command, with rules 36 and 37. The mini set's three files and the
-data set's license are written and wait for the second pull request. By hand, on this
-machine: the download wrote the three files of the full set, 96 MB. The writer gave a
-mini set of 30 queries, 1,113 labels and 1,093 products, the counts in
-`docs/spec/evaluation.md`, in 2.3 MB. The reader gave 42,994 documents for the full
-set, none with an empty text, and every document of the mini set equal to the same
-product read from the full set. The load command sent the mini set to a running
-server in 56 seconds, and again in 50 seconds with the count still 1,093. For the
-query "smart coffee table" each of the three searches returned the product of that
-name first, and a search with a filter on an attribute returned only products that
-hold it.
+Step 9's first pull request holds the reader, the download, the writer of the mini set
+and the load command, with rules 36 and 37. Its second holds the mini set's three files
+and the data set's license, the `LICENSE` file of the pinned commit. By hand, on this
+machine, for the second: the writer run again gave the same three files, and the load
+command with no folder sent the mini set's 1,093 documents to a running server in 53
+seconds. By hand, on this machine, for the first: the download wrote the three files of
+the full set, 96 MB. The writer gave a mini set of 30 queries, 1,113 labels and 1,093
+products, the counts in `docs/spec/evaluation.md`, in 2.3 MB. The reader gave 42,994
+documents for the full set, none with an empty text, and every document of the mini set
+equal to the same product read from the full set. The load command sent the mini set to
+a running server in 56 seconds, and again in 50 seconds with the count still 1,093. For
+the query "smart coffee table" each of the three searches returned the product of that
+name first, and a search with a filter on an attribute returned only products that hold
+it.
 
 Two facts of the data set found in step 9. Of its 233,448 labels, 1,575 repeat a pair
 of a query and a product, and 14 pairs have two different labels; the reader keeps

@@ -45,8 +45,9 @@ All are frozen dataclasses in `retrieval_types.py`.
   mapping from a key to one text, number, true or false), `include_metadata`,
   `number_guard` and `name_guard` (each `remove`, `rank_first`, `off` or not given).
 - `SearchResult`: `id`, `score`, `text`, and `metadata` when the request asked for it.
-- `GuardReport`: the numbers read from the query, the names tagged in it, and how many
-  results each guard removed or ranked lower.
+- `GuardReport`: the numbers read from the query, each as its kind and value, such as
+  "quantity 15"; the names tagged in it; and how many results each guard removed or
+  ranked lower.
 - `SearchReply`: the results and the `GuardReport`.
 
 ## Tables

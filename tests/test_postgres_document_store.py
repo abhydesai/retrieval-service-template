@@ -84,9 +84,12 @@ def test_an_upsert_with_a_vector_of_another_length_writes_nothing(
 ) -> None:
     store_with(store, "c")
     batch = [to_store("a", "oak desk"), to_store("b", "pine shelf", [1.0, 0.0, 0.0])]
+    # The invalid document is refused also when a later one with its id is valid.
+    replaced = [to_store("a", "oak desk", [1.0, 0.0, 0.0]), to_store("a", "oak desk")]
 
-    with pytest.raises(ValueError, match="length 3"):
-        store.upsert_documents("c", batch)
+    for refused in (batch, replaced):
+        with pytest.raises(ValueError, match="length 3"):
+            store.upsert_documents("c", refused)
 
     assert store.read_documents("c", ["a", "b"]) == {}
 
@@ -153,10 +156,13 @@ def test_a_filter_matches_an_equal_value_and_a_list_that_holds_it_and_no_other(
     )
 
     by_vector = store.nearest_documents("c", EAST, {"drawers": 5})
-    by_words, _ = store.read_word_counts("c", ["oak"], {"drawers": 5})
+    by_words, collection = store.read_word_counts("c", ["oak"], {"drawers": 5})
 
     assert {id for id, _ in by_vector} == {"equal", "in-list"}
     assert {document.document_id for document in by_words} == {"equal", "in-list"}
+    # The collection's counts cover every document, whatever the filter.
+    assert collection == store.read_word_counts("c", ["oak"], {})[1]
+    assert collection.documents_holding == {"oak": 5}
 
 
 def test_the_filter_is_applied_before_the_cut_to_100(

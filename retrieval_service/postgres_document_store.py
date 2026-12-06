@@ -149,8 +149,9 @@ class PostgresDocumentStore:
         by_id = {entry.document.id: entry for entry in documents}
         with self._pool.connection() as connection:
             collection_id, vector_length = _lock_collection(connection, collection_name)
-            for entry in by_id.values():
-                # Checked before the first row is written.
+            # Every document of the request is checked, also one that a later document
+            # with its id replaces, and before the first row is written.
+            for entry in documents:
                 if len(entry.embedding) != vector_length:
                     raise ValueError(
                         f"document {entry.document.id!r} has a vector of length"

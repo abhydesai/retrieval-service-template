@@ -310,3 +310,20 @@ differed on 18 queries. No tagger was scored against a list of true names.
   dependencies to the dependencies.
 - The load command waits up to 10 minutes for a reply, because one request embeds up
   to 1,000 documents.
+
+### 2026-12-05: choices made while the evaluation's run and report were built, which the user has not yet confirmed
+
+- The evaluation deletes a collection of its name before the load. Documents left in
+  it from another run would be ranked and would change the scores.
+- The example's command evaluates in the collection `wands-evaluation`, not in `wands`,
+  which the load command fills for the server.
+- The queries a guard reads are found by one search by words per query with the guard
+  on, because the service says what a guard read only in the reply to a search.
+- The tables of the ways and of their differences are run with the guards as the
+  settings give them. In the table of one guard's settings, the other guard stays as
+  the settings give it.
+- The report is Markdown tables, so that it can be pasted into the README as it is
+  printed.
+- The command that runs the evaluation on the example is in `wands_example/`, because
+  it names the example's reader.
+

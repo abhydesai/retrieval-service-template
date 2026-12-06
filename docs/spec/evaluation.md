@@ -13,6 +13,9 @@ search, search by words and hybrid search, takes the first 10 results of each, a
 scores them against the labels. It runs in process, through the service object, with no
 server started. It needs Postgres running and the embedding model.
 
+The collection is the evaluation's own. A collection of its name is deleted before the
+load, so that the scores are of the data set's documents and of no others.
+
 | Metric | What it is |
 |---|---|
 | NDCG at 10 | The discounted gain of the 10 results, divided by the gain of the best possible 10 for that query. A result's gain is its grade, discounted by log2 of its rank plus 1 |
@@ -36,8 +39,12 @@ server started. It needs Postgres running and the embedding model.
   seed, taking both ways' scores for the same resampled queries each time. A range that
   holds 0 means the data does not separate the two ways.
 - For the queries in which the number guard read a number, the same table with the
-  guard set to `remove`, to `rank_first` and to `off`. The same for the queries with a tagged name, when a name
-  tagger is installed.
+  guard set to `remove`, to `rank_first` and to `off`. The same for the queries with a
+  tagged name, when a name tagger is installed.
+
+The first two tables are run with the guards as the service's settings give them. In
+the table of one guard's settings, the other guard stays as the settings give it. The
+report is text: Markdown tables under plain headings.
 
 ## Modules
 
@@ -93,6 +100,12 @@ at `http://127.0.0.1:8000` and the collection is `wands`, unless `--server` and
 second run replaces the same documents. The package has no loading command of its
 own, because reading files of one format belongs to the example.
 
+`uv run python -m wands_example.evaluate` runs the evaluation on the example and
+prints the report, with the seconds the load and the queries took. It needs Postgres
+running and the two environment variables of the server. It evaluates the mini set, or
+the full set when given its folder, in the collection `wands-evaluation`, unless
+`--collection` names another.
+
 `uv run python -m wands_example.download` downloads the full set into the folder
 `wands-data` beside the repo. The run on the full set is done by hand and its report
 is recorded in the README. It is not part of the tests.
@@ -103,6 +116,7 @@ is recorded in the README. It is not part of the tests.
 | `download.py` | The download of the full set |
 | `write_mini_set.py` | The writing of the mini set from the full set |
 | `load.py` | The command that fills a running server |
+| `evaluate.py` | The command that runs the evaluation and prints the report |
 
 ## Rules
 

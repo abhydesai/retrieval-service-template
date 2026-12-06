@@ -157,7 +157,8 @@ uv run python -m wands_example.evaluate ../wands-data
 On the full set hybrid search scored highest of the three ways, with a mean NDCG at 10
 of 0.748 against 0.730 for vector search and 0.670 for search by words. The run was
 made on Dec 5 2026 on a laptop, with `retrieval.example.toml` and no name tagger
-installed.
+installed. The three tables are the report as the command printed it, with the best
+numbers put in bold.
 
 | Way | NDCG at 10 | Precision at 10 | Labelled share | Queries | Left out |
 | --- | --- | --- | --- | --- | --- |
@@ -173,12 +174,13 @@ result with no label counts as grade 0.</sub><br>
 
 Hybrid search is highest on all three metrics, and search by words lowest.
 
-| Pair | Difference of the mean NDCG at 10 | 95% range | The range holds 0 |
+| Pair | Difference | 95% range | The range holds 0 |
 | --- | --- | --- | --- |
 | vector minus bm25 | +0.060 | +0.042 to +0.080 | no |
 | vector minus hybrid | -0.018 | -0.029 to -0.005 | no |
 | bm25 minus hybrid | -0.078 | -0.093 to -0.063 | no |
 
+<sub>Difference: of the two ways' mean NDCG at 10.</sub><br>
 <sub>The range comes from resampling the queries 1,000 times with a fixed seed.</sub>
 
 No range holds 0, so on this data set the three ways differ by more than the choice of
@@ -187,17 +189,17 @@ queries explains.
 The number guard read a number in 44 of the queries. The report scores those queries
 with the guard at each of its settings:
 
-| The number guard set to | Way | NDCG at 10 | Precision at 10 | Labelled share |
-| --- | --- | --- | --- | --- |
-| remove | vector | 0.597 | 0.602 | 0.639 |
-| remove | bm25 | 0.577 | 0.595 | 0.652 |
-| remove | hybrid | 0.631 | 0.625 | 0.670 |
-| rank_first | vector | **0.696** | **0.732** | **0.780** |
-| rank_first | bm25 | 0.619 | 0.641 | 0.757 |
-| rank_first | hybrid | 0.700 | 0.707 | 0.775 |
-| off | vector | 0.685 | 0.727 | 0.766 |
-| off | bm25 | **0.639** | **0.691** | **0.805** |
-| off | hybrid | **0.740** | **0.793** | **0.855** |
+| The number guard set to | Way | NDCG at 10 | Precision at 10 | Labelled share | Queries | Left out |
+| --- | --- | --- | --- | --- | --- | --- |
+| remove | vector | 0.597 | 0.602 | 0.639 | 44 | 0 |
+| remove | bm25 | 0.577 | 0.595 | 0.652 | 44 | 0 |
+| remove | hybrid | 0.631 | 0.625 | 0.670 | 44 | 0 |
+| rank_first | vector | **0.696** | **0.732** | **0.780** | 44 | 0 |
+| rank_first | bm25 | 0.619 | 0.641 | 0.757 | 44 | 0 |
+| rank_first | hybrid | 0.700 | 0.707 | 0.775 | 44 | 0 |
+| off | vector | 0.685 | 0.727 | 0.766 | 44 | 0 |
+| off | bm25 | **0.639** | **0.691** | **0.805** | 44 | 0 |
+| off | hybrid | **0.740** | **0.793** | **0.855** | 44 | 0 |
 
 <sub>Bold marks the best of a way's three numbers in a column.</sub>
 
@@ -222,9 +224,9 @@ wrong result depends on the use, and the guard's setting is that choice.
 | Part of the run | Seconds |
 | --- | --- |
 | The load of the 42,994 products | 1,752 |
-| The 480 queries | 206 |
+| The queries, for all three tables | 206 |
 
-Almost all of the run's time is the load, which embeds every product.
+Most of the run's time is the load, which embeds every product.
 
 One public run on WANDS to set beside these figures is
 [cocco-byte/rag-product-search](https://github.com/cocco-byte/rag-product-search),

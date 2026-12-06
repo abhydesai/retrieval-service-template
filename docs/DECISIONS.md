@@ -327,3 +327,16 @@ differed on 18 queries. No tagger was scored against a list of true names.
 - The command that runs the evaluation on the example is in `wands_example/`, because
   it names the example's reader.
 
+### 2026-12-05: choices made while the README was written, which the user has not yet confirmed
+
+- The README starts Postgres with `docker compose up`, not `npm run postgres`, so
+  that running the service needs no Node.js. The checks still need it.
+- The README holds the report of the full run as the command printed it, with the
+  best numbers in bold, and beside it a count of how many labelled products of the 44
+  queries with a number pass the number guard. The count says why the guard set to
+  `remove` scores lower on this data set.
+- The architecture diagram and the steps of a search in `docs/SPEC.md` show the
+  query's numbers and names read before the search. The code reads them after it. The
+  reply is the same either way, so the documents keep the order that is easier to
+  follow.
+

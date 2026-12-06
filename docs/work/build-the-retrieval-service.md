@@ -71,7 +71,8 @@ then the mini set's files. The review reads its list of files to leave out from
       rule 38. By hand, the run on the full set, with its report, its time and the
       public NDCG figures for WANDS beside it.
 
-Stage 6
+Stage 6. It is two pull requests, step 11 and then step 12, because a version is cut
+in a pull request of its own.
 
 - [x] 11. The README: how to start Postgres and the server, how to load documents and
       search, how to run the evaluation, the swap points and the files, with the

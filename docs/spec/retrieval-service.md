@@ -274,7 +274,9 @@ Every error has one shape: `{"error": {"code", "message"}}`.
 The settings are a TOML file, named by the environment variable `RETRIEVAL_CONFIG`.
 `retrieval.example.toml` is the example. The database's address is read from the
 environment variable `RETRIEVAL_DATABASE_URL`, because it holds a password.
-`.env.example` lists the two names.
+`.env.example` lists the two names. Every key of the example is required, and a key
+the file does not have in the example is refused, so the service does not start on a
+typo. `[units.aliases]` may be left out.
 
 ```toml
 [guards]

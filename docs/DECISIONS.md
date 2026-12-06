@@ -281,3 +281,17 @@ differed on 18 queries. No tagger was scored against a list of true names.
 - Every operational error of the Postgres driver is answered `store_unavailable`.
 - `GET /collections` replies with an object that holds the list, as the other
   endpoints reply with objects.
+
+### 2026-12-05: choices made while the embedder, the name tagger and the server's command were built, which the user has not yet confirmed
+
+- The server is started with Uvicorn's own command and a factory function,
+  `create_server_app`. Uvicorn's options then need no code in the repo.
+- `create_app` takes a function to call when the server stops, and the server gives it
+  the store's `close`.
+- The tagger's model is loaded through PyTorch with the `gliner` package's own loader,
+  from `urchade/gliner_small-v2.1`. The ONNX file was faster in the earlier comparison
+  and is a second download from another repository.
+- Whether the extra is installed is decided by whether the `gliner` package can be
+  found. No setting turns the tagger off; the name guard is set to `off` for that.
+- The embedder returns the vectors as fastembed gives them, which for this model have
+  unit norm.

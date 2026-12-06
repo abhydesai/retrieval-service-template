@@ -56,8 +56,9 @@ upsert, the delete and the reads the searches need, with the interfaces of the t
 swap points. The service object is built: the write path, the three searches and the
 guards, tested with an embedder and a name tagger made up in the tests. The settings
 file, the wiring and the HTTP layer are built, and tested in process with the same
-made-up parts. The embedder, the name tagger, the command that starts the server and
-the example are not built yet.
+made-up parts. The embedder, the name tagger and the command that starts the server
+are built, and were checked by hand with their models, since the tests download none.
+The example and the evaluation's run are not built yet.
 `docs/work/build-the-retrieval-service.md` holds the build steps. Update this section
 in the change that builds a part.
 

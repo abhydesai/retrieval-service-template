@@ -54,10 +54,11 @@ enough to review.
 - [x] 7. `service_settings.py`, `service_errors.py`, `service_wiring.py` and
       `create_app.py`, with `retrieval.example.toml`. Proof: rule 29, and each endpoint
       called once in process.
-- [ ] 8. `fastembed_embedder.py`, and `gliner_name_tagger.py` behind the extra `ner`.
-      Proof by hand, since the tests download no model: the server is started, a
-      collection is made, and a search returns results; the same with the extra
-      installed, with a tagged name in the reply. Rule 30.
+- [x] 8. `fastembed_embedder.py`, `gliner_name_tagger.py` behind the extra `ner`, and
+      `start_server.py`, the app that Uvicorn runs. Proof by hand, since the tests
+      download no model: the server is started, a collection is made, and a search
+      returns results; the same with the extra installed, with a tagged name in the
+      reply. Rule 30.
 
 Stage 5, the example and the evaluation
 
@@ -124,3 +125,16 @@ client, which needs `httpx2`. A request waits for a connection for the pool's 30
 seconds before it is answered 503. The app keeps FastAPI's `/docs` and
 `/openapi.json`, whose description of a 422 is the framework's and not the service's
 shape.
+
+Step 8's proof by hand, on this machine, against the Postgres of `compose.yaml` in a
+schema of its own: the server was started with the command in "Starting the server" of
+`docs/spec/retrieval-service.md`, a collection of four made-up documents was written,
+and the three searches returned results. `GET /healthz` said `"name_tagger": false`
+without the extra and `true` with it. With the extra, the query "gracie oaks desk
+lamp" was tagged "gracie oaks", and the name guard removed the two documents without
+that name. Forty searches sent eight at a time were all answered 200. After the stop,
+Postgres held no connection of the server. The embedder gave 384 numbers of unit norm,
+the same vector for a text as a query and as a document, and a vector for a text far
+past 512 tokens. The tagger's model is loaded through PyTorch, and its file is 611 MB.
+The model tagged "ACME" and not "Gracie Oaks" in "Gracie Oaks desk lamp by ACME", so
+the tags of a query with capitals differ from those of the same query in lower case.

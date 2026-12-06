@@ -20,9 +20,11 @@ searching on it.
 
 ## Status
 
-The service does not run yet. "What is built" in `docs/SPEC.md` lists the parts that
-exist, and `docs/work/build-the-retrieval-service.md` holds the build steps. This README
-gains the commands that start the service and run the evaluation when they exist.
+The service runs: "Starting the server" in `docs/spec/retrieval-service.md` gives the
+command. The example and the evaluation are not built yet. "What is built" in
+`docs/SPEC.md` lists the parts that exist, and
+`docs/work/build-the-retrieval-service.md` holds the build steps. This README gains the
+steps that load documents and run the evaluation when they exist.
 
 ## How it works
 

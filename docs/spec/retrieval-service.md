@@ -28,8 +28,25 @@ functions, so that its tests run with nothing started.
 | `service_errors.py` | The errors and their statuses | No |
 | `service_wiring.py` | The function that builds the service from the settings | Yes |
 | `create_app.py` | The HTTP layer | Yes |
+| `start_server.py` | The app the server runs, built from the environment with the embedder and the name tagger | Yes |
 
 `retrieval_service/evaluation/` and the WANDS reader are in `docs/spec/evaluation.md`.
+
+## Starting the server
+
+```sh
+uv run uvicorn --factory retrieval_service.start_server:create_server_app
+```
+
+The two environment variables under "Settings" must be set. Uvicorn's own options,
+such as `--host` and `--port`, are given on the command. For the name tagger, the
+extra is installed first with `uv sync --extra ner`. A later `uv sync` without
+`--extra ner` removes it.
+
+At the start the server reads the settings, loads the embedding model and, when the
+extra is installed, the tagger's model, and opens the store. The first start downloads
+each model's file. A model that cannot be downloaded or loaded stops the start with
+the error of the library that loads it. When the server stops, the store is closed.
 
 ## Types
 

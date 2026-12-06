@@ -1,6 +1,8 @@
 """The HTTP layer: the endpoints over the service, and every error in one shape."""
 
 import logging
+from collections.abc import AsyncGenerator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any
 
@@ -73,12 +75,24 @@ class SearchToRun(_Body):
         return guard
 
 
-def create_app(service: RetrievalService) -> FastAPI:
-    """The app whose endpoints call one service."""
+def create_app(
+    service: RetrievalService, at_shutdown: Callable[[], None] | None = None
+) -> FastAPI:
+    """The app whose endpoints call one service.
+
+    `at_shutdown` is called when the server stops, after its last request.
+    """
     # The bodies above check only the kind of each value. The limits, the empty texts
     # and a collection's name are checked by the service, which raises
     # `InvalidRequestError`, so a caller of the library is refused the same requests.
-    app = FastAPI(title="Retrieval service")
+
+    @asynccontextmanager
+    async def call_at_shutdown(app: FastAPI) -> AsyncGenerator[None]:
+        yield
+        if at_shutdown is not None:
+            at_shutdown()
+
+    app = FastAPI(title="Retrieval service", lifespan=call_at_shutdown)
     _reply_to_errors(app)
 
     @app.get("/healthz")

@@ -140,7 +140,7 @@ def test_each_way_of_searching_applies_the_filter_of_the_request(
 
     # Without the filter "b" is first by words and "a" by id among equal vectors.
     assert ids(service, "monitor", mode, k=1) != ["e"]
-    assert ids(service, "monitor", mode, filter={"panel": "matte"}) == ["e"]
+    assert ids(service, "monitor", mode, k=1, filter={"panel": "matte"}) == ["e"]
 
 
 def test_a_vector_of_another_length_than_the_embedder_says_is_refused(

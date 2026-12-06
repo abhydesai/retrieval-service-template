@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from retrieval_service.retrieval_types import Document, SearchRequest
-from retrieval_service.service_wiring import build_service
+from retrieval_service.service_wiring import build_service, read_environment
 from tests.test_retrieval_service import WordCountEmbedder
 
 SETTINGS = """
@@ -23,17 +23,23 @@ words = ["inch"]
 """
 
 
+@pytest.fixture
+def settings_path(tmp_path: Path) -> str:
+    path = tmp_path / "retrieval.toml"
+    path.write_text(SETTINGS)
+    return str(path)
+
+
 def test_the_service_is_built_from_the_settings_file_and_the_database_address(
-    tmp_path: Path, database_url: str
+    settings_path: str, database_url: str
 ) -> None:
-    settings_path = tmp_path / "retrieval.toml"
-    settings_path.write_text(SETTINGS)
     environment = {
-        "RETRIEVAL_CONFIG": str(settings_path),
+        "RETRIEVAL_CONFIG": settings_path,
         "RETRIEVAL_DATABASE_URL": database_url,
     }
 
-    service, store = build_service(WordCountEmbedder(), environment=environment)
+    settings, address = read_environment(environment)
+    service, store = build_service(settings, address, WordCountEmbedder())
 
     try:
         service.create_collection("c")
@@ -50,14 +56,18 @@ def test_the_service_is_built_from_the_settings_file_and_the_database_address(
 
 
 @pytest.mark.parametrize("missing", ["RETRIEVAL_CONFIG", "RETRIEVAL_DATABASE_URL"])
-def test_an_environment_variable_that_is_not_set_is_named_in_the_error(
-    missing: str,
+@pytest.mark.parametrize("left", ["out", "empty"])
+def test_an_environment_variable_that_is_not_set_or_is_empty_is_named_in_the_error(
+    settings_path: str, missing: str, left: str
 ) -> None:
     environment = {
-        "RETRIEVAL_CONFIG": "retrieval.example.toml",
+        "RETRIEVAL_CONFIG": settings_path,
         "RETRIEVAL_DATABASE_URL": "postgresql://nowhere",
     }
-    del environment[missing]
+    if left == "out":
+        del environment[missing]
+    else:
+        environment[missing] = ""
 
     with pytest.raises(ValueError, match=missing):
-        build_service(WordCountEmbedder(), environment=environment)
+        read_environment(environment)

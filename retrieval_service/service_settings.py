@@ -4,7 +4,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from retrieval_service.read_numbers import prepare_unit_words
 from retrieval_service.retrieval_service import GuardSettings
@@ -12,9 +12,10 @@ from retrieval_service.retrieval_types import GuardSetting
 
 
 class _Table(BaseModel):
-    """One table of the file. A key it does not know is refused, so a typo is seen."""
+    """One table of the file. A key it does not know is refused, so a typo is seen, and
+    a value of another kind is not converted: `true` is not a tolerance of 1."""
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
 
 class _Guards(_Table):
@@ -33,6 +34,13 @@ class NameTaggerSettings(_Table):
 class _Units(_Table):
     words: list[str]
     aliases: dict[str, str] = {}
+
+    @model_validator(mode="after")
+    def _every_alias_is_of_a_listed_word(self) -> "_Units":
+        unlisted = sorted(set(self.aliases) - set(self.words))
+        if unlisted:
+            raise ValueError(f"an alias is given for a word not in `words`: {unlisted}")
+        return self
 
 
 class _SettingsFile(_Table):
@@ -56,7 +64,9 @@ def read_settings(path: Path) -> ServiceSettings:
     the TOML reader, pydantic for a value, or the units library for a unit word. Each
     names the file, the key or the word, and the service does not start.
     """
-    file = _SettingsFile.model_validate(tomllib.loads(path.read_text()))
+    # Read as bytes: TOML is UTF-8, whatever the machine's own encoding is.
+    with path.open("rb") as toml:
+        file = _SettingsFile.model_validate(tomllib.load(toml))
     guards = GuardSettings(
         file.guards.number_guard,
         file.guards.name_guard,

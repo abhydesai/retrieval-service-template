@@ -45,7 +45,9 @@ to keep each one small enough to review.
       tables, collections, upsert, delete, and the reads the searches need. Proof:
       rules 15 to 23.
 
-Stage 4, the service and the HTTP layer
+Stage 4, the service and the HTTP layer. Step 7 is two pull requests, the settings
+with the wiring and then the errors' statuses with the app, to keep each one small
+enough to review.
 
 - [x] 6. `retrieval_service.py`, with an embedder and a name tagger written in the
       tests. Proof: rules 24 to 28 and 39.

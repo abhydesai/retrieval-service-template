@@ -55,7 +55,8 @@ guards, the metrics of the evaluation and the range on a difference, with
 upsert, the delete and the reads the searches need, with the interfaces of the three
 swap points. The service object is built: the write path, the three searches and the
 guards, tested with an embedder and a name tagger made up in the tests. The settings
-file, the HTTP layer, the embedder, the name tagger and the example are not built yet.
+file and the wiring are built. The HTTP layer, the embedder, the name tagger and the
+example are not built yet.
 `docs/work/build-the-retrieval-service.md` holds the build steps. Update this section
 in the change that builds a part.
 

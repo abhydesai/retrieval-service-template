@@ -20,10 +20,10 @@ labels = ["brand", "maker"]
 threshold = 0.4
 
 [units]
-words = ["inch", "W"]
+words = ["inch", "Zoll"]
 
 [units.aliases]
-W = "watt"
+Zoll = "inch"
 """
 
 
@@ -39,9 +39,10 @@ def test_the_settings_file_fills_the_guards_and_the_name_tagger(tmp_path: Path) 
     assert settings.guards.number_guard == "rank_first"
     assert settings.guards.name_guard == "off"
     assert settings.guards.unit_tolerance == 0.02
-    # A unit word is held in lower case, with the kind its alias gives it.
-    assert set(settings.guards.unit_words) == {"inch", "w"}
-    assert settings.guards.unit_words["w"].kind != settings.guards.unit_words["inch"].kind
+    # A unit word is held in lower case. The units library cannot read "Zoll", so
+    # its kind and size come from its alias.
+    assert set(settings.guards.unit_words) == {"inch", "zoll"}
+    assert settings.guards.unit_words["zoll"] == settings.guards.unit_words["inch"]
     assert settings.name_tagger.labels == ["brand", "maker"]
     assert settings.name_tagger.threshold == 0.4
 
@@ -60,6 +61,8 @@ def test_the_example_settings_file_is_read_without_error() -> None:
         ("unit_tolerance = 0.02", "unit_tolerance = -0.02"),
         ('name_guard = "off"', 'name_guard = "off"\nnumber_gaurd = "off"'),
         ("threshold = 0.4", ""),
+        ("threshold = 0.4", "threshold = true"),
+        ('Zoll = "inch"', 'Zol = "inch"'),
     ],
 )
 def test_a_settings_file_with_a_wrong_value_an_unknown_key_or_a_missing_key_is_refused(
@@ -70,3 +73,13 @@ def test_a_settings_file_with_a_wrong_value_an_unknown_key_or_a_missing_key_is_r
 
     with pytest.raises(pydantic.ValidationError):
         read_settings(path)
+
+
+def test_a_settings_file_may_leave_out_the_aliases(tmp_path: Path) -> None:
+    without_aliases = SMALL_SETTINGS.replace('"Zoll"]', '"cm"]').split("[units.aliases]")[
+        0
+    ]
+
+    settings = read_settings(settings_file(tmp_path, without_aliases))
+
+    assert set(settings.guards.unit_words) == {"inch", "cm"}

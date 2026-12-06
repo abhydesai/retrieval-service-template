@@ -47,7 +47,7 @@ to keep each one small enough to review.
 
 Stage 4, the service and the HTTP layer
 
-- [ ] 6. `retrieval_service.py`, with an embedder and a name tagger written in the
+- [x] 6. `retrieval_service.py`, with an embedder and a name tagger written in the
       tests. Proof: rules 24 to 28 and 39.
 - [ ] 7. `service_settings.py`, `service_errors.py`, `service_wiring.py` and
       `create_app.py`, with `retrieval.example.toml`. Proof: rule 29, and each endpoint
@@ -102,3 +102,11 @@ documents of given ids, because a search by words ranks ids and the results need
 texts. Its tests run in a schema of their own, `store_tests`, since the store commits.
 By hand, an upsert of 1,000 documents of 150 distinct words each took 1.4 seconds on
 this machine, and 1.5 seconds when it replaced them.
+
+Step 6 put the guards' defaults, the unit words and the tolerance in `GuardSettings`,
+in `retrieval_service.py`; step 7's settings file fills it. The service checks a request
+itself, so the library refuses what the HTTP layer refuses: an empty id, text or query,
+metadata of a kind not held, a collection's name, k, and the 1,000 of one request. The
+reply shows a number of the query as its kind and value, such as "quantity 15". A
+document deleted between the ranking and the read of its text is left out of the
+results.

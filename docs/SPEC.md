@@ -128,6 +128,8 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | Vectors supplied by the caller | A field on the upsert and search requests, checked against the collection's length |
 | A check for a new document that contradicts a stored one | The caller, before the upsert: it searches the collection for the documents nearest to the new one, has a model judge each pair, and decides whether to send the write |
 | A reranker over the first results | In the service, after the guards and before the cut to k |
+| A made-up answer document embedded in place of the query (HyDE): a model writes a text that would answer the query, and the vector search uses that text's vector | In the service, where the query is embedded for the vector search. BM25 and the guards still read the query itself. The model is a new interface passed in, as the embedder is |
+| Rewriting the query, or searching with several versions of it | In the service, before the ranking: each version is ranked, and the rankings are joined by the fusion that joins the two searches. The guards still read the query itself |
 | Range filters, and filters joined by OR | The function that turns a filter into query conditions |
 | Stemming and stop words | The function that splits a text into words |
 | BM25 scored inside the database | The store's method that returns word counts, replaced by one that returns scores |

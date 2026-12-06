@@ -274,8 +274,9 @@ template is likely to replace.
 | The document store | Postgres with pgvector |
 | The data set | WANDS, with a mini set in the repo |
 
-What the template leaves out, such as an approximate vector index and splitting long
-documents into pieces, is listed with where each would attach in the
+What the template leaves out, such as an approximate vector index, a reranker and a
+made-up answer document embedded in place of the query (HyDE), is listed with where
+each would attach in the
 ["Not built" table of `docs/SPEC.md`](docs/SPEC.md#not-built-and-where-each-attaches).
 
 ## Files

@@ -270,3 +270,14 @@ differed on 18 queries. No tagger was scored against a list of true names.
 - Rejected or not built: a contradiction check in the write path. It attaches in the
   caller, before the upsert. A document sent with an id that exists is replaced, as
   before.
+
+### 2026-12-05: choices made while the HTTP layer was built, which the user has not yet confirmed
+
+- A request's body is read strictly: a value of another kind is refused and not
+  converted, and so is a key the endpoint does not have. The settings file is read
+  the same way.
+- Only the five errors of the spec's table get the one shape. An unknown path keeps
+  the framework's reply, since the table has no code for it.
+- Every operational error of the Postgres driver is answered `store_unavailable`.
+- `GET /collections` replies with an object that holds the list, as the other
+  endpoints reply with objects.

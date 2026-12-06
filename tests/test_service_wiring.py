@@ -19,7 +19,7 @@ labels = ["brand"]
 threshold = 0.5
 
 [units]
-words = ["inch"]
+words = ["inch", "cm"]
 """
 
 
@@ -44,12 +44,13 @@ def test_the_service_is_built_from_the_settings_file_and_the_database_address(
     try:
         service.create_collection("c")
         service.upsert_documents(
-            "c", [Document("a", "16 inch monitor"), Document("b", "15 inch monitor")]
+            "c", [Document("a", "15 cm monitor"), Document("b", "38.1 cm monitor")]
         )
         reply = service.search("c", SearchRequest("15 inch monitor", "bm25"))
     finally:
         store.close()
-    # The guard of the file ranks the 16 inch monitor lower and removes nothing.
+    # With the file's unit words, 38.1 cm is 15 inches and 15 cm is not, and the file's
+    # guard ranks the 15 cm monitor lower. Read as bare numbers, "a" would pass.
     assert [result.id for result in reply.results] == ["b", "a"]
     assert reply.guards.ranked_lower_by_number_guard == 1
     assert not service.has_name_tagger

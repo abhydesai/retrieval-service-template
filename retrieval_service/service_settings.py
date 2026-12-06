@@ -61,8 +61,9 @@ def read_settings(path: Path) -> ServiceSettings:
     """Read the settings file.
 
     A file that cannot be read raises the error of what refused it: the file system,
-    the TOML reader, pydantic for a value, or the units library for a unit word. Each
-    names the file, the key or the word, and the service does not start.
+    the TOML reader, pydantic for a value, or the units library for a unit word. The
+    service does not start. The errors are not given one form: the TOML reader's, for
+    one, gives the line of a mistake and not the file's path.
     """
     # Read as bytes: TOML is UTF-8, whatever the machine's own encoding is.
     with path.open("rb") as toml:

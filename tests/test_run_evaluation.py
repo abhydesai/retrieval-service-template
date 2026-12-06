@@ -36,16 +36,18 @@ MONITORS = DataSet(
         Document("d", "15 inch monitor by gracie oaks"),
         Document("e", "38.1 cm monitor"),
         Document("f", "oak desk"),
+        # Holds the words of the name "gracie oaks", but not together and in order.
+        Document("g", "oaks desk by gracie"),
     ],
     queries={
         "sized": "15 inch monitor",
-        "named": "acme monitor",
+        "named": "gracie oaks desk",
         "desk": "desk",
         "lamp": "lamp",
     },
     grades={
         "sized": {"a": 2, "d": 2, "e": 1, "b": 0, "c": 0},
-        "named": {"a": 2, "c": 2},
+        "named": {"d": 2, "g": 0},
         "desk": {"f": 2},
         # No label above grade 0, so no ranking can score on it.
         "lamp": {"f": 0},
@@ -137,9 +139,13 @@ def test_the_name_guard_is_compared_only_when_a_name_tagger_is_installed(
     assert without.name_guard is None
     assert with_tagger.name_guard is not None
     assert with_tagger.name_guard.queries == 1
-    # Only a and c are by acme, and both are labelled for the query.
-    assert with_tagger.name_guard.means["remove"]["bm25"].labelled_share == 0.2
-    assert with_tagger.name_guard.means["off"]["bm25"].labelled_share == 0.2
+    # By words g comes first, then d, then f. Only d holds the name.
+    by_setting = with_tagger.name_guard.means
+    assert by_setting["remove"]["bm25"].labelled_share == pytest.approx(0.1)
+    assert by_setting["rank_first"]["bm25"].labelled_share == pytest.approx(0.2)
+    assert by_setting["off"]["bm25"].labelled_share == pytest.approx(0.2)
+    assert by_setting["rank_first"]["bm25"].ndcg == pytest.approx(1)
+    assert by_setting["off"]["bm25"].ndcg < 1
     assert "name guard" in render_report(with_tagger)
     assert "name guard" not in render_report(without)
 

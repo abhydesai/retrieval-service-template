@@ -104,7 +104,9 @@ own, because reading files of one format belongs to the example.
 prints the report, with the seconds the load and the queries took. It needs Postgres
 running and the two environment variables of the server. It evaluates the mini set, or
 the full set when given its folder, in the collection `wands-evaluation`, unless
-`--collection` names another.
+`--collection` names another. A collection of that name is deleted before the load, so
+the option must not name a collection whose documents are to be kept, such as the
+`wands` collection of the load command.
 
 `uv run python -m wands_example.download` downloads the full set into the folder
 `wands-data` beside the repo. The run on the full set is done by hand and its report

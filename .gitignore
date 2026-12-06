@@ -19,3 +19,6 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+
+# A cache folder a tool writes beside the checkout.
+.build/

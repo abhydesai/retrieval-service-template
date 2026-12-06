@@ -62,8 +62,8 @@ The example's reader and its three commands are built: the download, the writing
 the mini set and the load into a running server. The mini set is in
 `data/wands-mini/`, with the data set's license. The evaluation's run and its report
 are built, with a command that runs them on the example.
-`docs/work/build-the-retrieval-service.md` holds the build steps. Update this section
-in the change that builds a part.
+Everything in "Features" below is built. Update this section in the change that
+builds or removes a part.
 
 ## How it works
 

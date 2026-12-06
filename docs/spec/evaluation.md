@@ -72,6 +72,15 @@ queries from Wayfair, under the MIT license. The download pins commit `3b74dcf`.
 The full set labels some pairs of a query and a product twice. The reader keeps the
 later label of such a pair, so the full set's 233,448 labels give fewer grades.
 
+| In the full set | Count |
+|---|---|
+| Labels that repeat a pair of a query and a product | 1,575 |
+| Pairs with two different labels | 14 |
+| Products with an attribute key more than once, after the empty pairs are dropped | 29,550 |
+
+The count of 32,184 such products in `docs/DECISIONS.md` was made before the empty
+pairs were dropped, and also counts a product whose only repeated key is the empty one.
+
 The reader is in `wands_example/`, outside the package, and the package never imports
 it.
 
@@ -110,7 +119,8 @@ the option must not name a collection whose documents are to be kept, such as th
 
 `uv run python -m wands_example.download` downloads the full set into the folder
 `wands-data` beside the repo. The run on the full set is done by hand and its report
-is recorded in the README. It is not part of the tests.
+is recorded in the README. It is not part of the tests. A few minutes into the load
+of that run the process held about 7 GB of memory. Its peak was not measured.
 
 | File in `wands_example/` | What it holds |
 |---|---|

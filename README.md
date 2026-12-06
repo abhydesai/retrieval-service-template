@@ -289,7 +289,6 @@ documents into pieces, is listed with where each would attach in the
 | `docs/DECISIONS.md` | What was chosen and what was turned down |
 | `docs/TECH_STACK.md` | The main technology choices |
 | `docs/agents/START.md` | The steps an agent follows in a repo started from this template |
-| `docs/work/build-the-retrieval-service.md` | The build steps |
 | `retrieval_service/` | The package. `docs/spec/retrieval-service.md` lists its modules |
 | `retrieval_service/evaluation/` | The metrics, the run and the report of the evaluation |
 | `wands_example/` | The reader of the WANDS data set and its commands: download, load, evaluate and the writing of the mini set |

@@ -73,7 +73,7 @@ then the mini set's files. The review reads its list of files to leave out from
 
 Stage 6
 
-- [ ] 11. The README: how to start Postgres and the server, how to load documents and
+- [x] 11. The README: how to start Postgres and the server, how to load documents and
       search, how to run the evaluation, the swap points and the files, with the
       report of the full run. The architecture diagram is checked against the code.
       Proof: on a fresh clone, the README's steps alone load the mini set and return a
@@ -193,8 +193,12 @@ The 44 queries in which the number guard read a number:
 | off | bm25 | 0.639 | 0.691 | 0.805 |
 | off | hybrid | 0.740 | 0.793 | 0.855 |
 
-On these 44 queries the guard set to `remove` scored lowest in every way. Why has not
-been checked. The first table was run with `remove`, so its figures include that loss.
+On these 44 queries the guard set to `remove` scored lowest in every way. The first
+table was run with `remove`, so its figures include that loss. Checked in step 11 with
+`text_holds_every_number` on every labelled product of the 44 queries: the guard fails
+45 of the 625 products labelled Exact, 5,938 of the 8,700 labelled Partial and 2,780 of
+the 6,385 labelled Irrelevant. The metrics count a Partial product as fitting, so the
+loss comes from the Partial products the guard removes.
 
 The public figures, from the README of
 [cocco-byte/rag-product-search](https://github.com/cocco-byte/rag-product-search), read

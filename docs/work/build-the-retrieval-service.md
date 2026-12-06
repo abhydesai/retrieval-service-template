@@ -51,7 +51,7 @@ enough to review.
 
 - [x] 6. `retrieval_service.py`, with an embedder and a name tagger written in the
       tests. Proof: rules 24 to 28 and 39.
-- [ ] 7. `service_settings.py`, `service_errors.py`, `service_wiring.py` and
+- [x] 7. `service_settings.py`, `service_errors.py`, `service_wiring.py` and
       `create_app.py`, with `retrieval.example.toml`. Proof: rule 29, and each endpoint
       called once in process.
 - [ ] 8. `fastembed_embedder.py`, and `gliner_name_tagger.py` behind the extra `ner`.
@@ -112,3 +112,15 @@ metadata of a kind not held, a collection's name, k, and the 1,000 of one reques
 reply shows a number of the query as its kind and value, such as "quantity 15". A
 document deleted between the ranking and the read of its text is left out of the
 results.
+
+Step 7 left the command that starts the server to step 8, and Uvicorn with it, because
+the server needs the embedder. In `service_wiring.py`, `read_environment` gives the
+settings and the database's address, and `build_service` takes them with the embedder
+and the name tagger and returns the service with the store, which the caller closes.
+Step 8 makes the two parts from the settings (`settings.name_tagger` holds the labels
+and the threshold) and gives `create_app` the service. The settings file is checked
+with pydantic, which FastAPI brings. The tests call the app through Starlette's test
+client, which needs `httpx2`. A request waits for a connection for the pool's 30
+seconds before it is answered 503. The app keeps FastAPI's `/docs` and
+`/openapi.json`, whose description of a 422 is the framework's and not the service's
+shape.

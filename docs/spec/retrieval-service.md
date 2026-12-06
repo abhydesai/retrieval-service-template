@@ -238,8 +238,8 @@ Every body is JSON.
 | Endpoint | Body | Reply |
 |---|---|---|
 | `GET /healthz` | | 200 with `{"status": "ok", "name_tagger": true}` |
-| `GET /collections` | | 200 with each collection's name, embedding model, vector length and document count |
-| `POST /collections` | `{"name"}` | 201. The embedding model and vector length are the running embedder's |
+| `GET /collections` | | 200 with `{"collections": [...]}`: each collection's name, embedding model, vector length and document count |
+| `POST /collections` | `{"name"}` | 201 with the collection. The embedding model and vector length are the running embedder's |
 | `DELETE /collections/{name}` | | 204. Its documents and word counts go with it |
 | `POST /collections/{name}/documents` | `{"documents": [{"id", "text", "metadata"}]}` | 200 with `{"upserted": n}` |
 | `POST /collections/{name}/documents/delete` | `{"ids": [...]}` | 200 with `{"deleted": n}`, the ids that existed |
@@ -256,6 +256,10 @@ Every body is JSON.
   and the evaluation measures it.
 - `include_metadata` is false when not given.
 - The HTTP layer takes text only. Vectors are made by the service's embedder.
+- A value of another kind than the body's is refused and not converted: the text "5"
+  is not a `k` of 5. A key the endpoint does not have is refused.
+- A result has the key `metadata` only when the request asked for it.
+- `GET /healthz` says that the process answers. It does not reach Postgres.
 
 ## Errors
 
@@ -268,6 +272,14 @@ Every error has one shape: `{"error": {"code", "message"}}`.
 | `collection_exists` | 409 | A collection with that name exists |
 | `embedder_mismatch` | 409 | The collection was made with another embedding model or vector length than the running embedder's |
 | `store_unavailable` | 503 | Postgres cannot be reached |
+
+- The table is every error the service gives a shape. A path or a method the service
+  does not have, and an error the table does not name, get the framework's own reply:
+  404, 405 or 500.
+- `store_unavailable` is the reply to every operational error of the Postgres driver.
+  The driver raises it when a connection cannot be made or is lost, and for some
+  other failures of the server, which the service does not tell apart. The reply does
+  not hold the driver's text, which goes to the log.
 
 ## Settings
 

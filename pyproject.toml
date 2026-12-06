@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 readme = "README.md"
 license = "MIT"
 dependencies = [
+    "fastapi>=0.165.2",
     "pgvector>=0.5.1",
     "pint>=0.26.2",
     "psycopg[binary,pool]",
@@ -14,6 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.0",
     "lefthook",
     "pytest",
     "pytest-cov",

@@ -62,31 +62,47 @@ queries from Wayfair, under the MIT license. The download pins commit `3b74dcf`.
 | Labels | 233,448 | 1,113 |
 | Products | 42,994 | 1,093 |
 
+The full set labels some pairs of a query and a product twice. The reader keeps the
+later label of such a pair, so the full set's 233,448 labels give fewer grades.
+
 The reader is in `wands_example/`, outside the package, and the package never imports
 it.
 
-- A product becomes one document. Its text is the name, the class, the category path
-  and the description, with the attributes appended at the end.
+- A product becomes one document, with the product's id as its id. Its text is the
+  name, the class, the category path and the description, each on a line of its own,
+  with the attributes appended at the end, one `key: value` per line. A part that is
+  empty is left out.
 - The attributes are also its metadata, one key per attribute. A key that appears more
   than once keeps its values as a list. A pair with an empty key or an empty value is
   dropped.
 - The labels Exact, Partial and Irrelevant become the grades 2, 1 and 0.
 
-The mini set is in `data/wands-mini/`. It holds the first 30 queries, and for each
-query at most 15 products of each label. Its scores show that the run works. They
-cannot be compared with scores on the full set, because most of each query's products
-are left out.
+The mini set is in `data/wands-mini/`, in the three files of the full set and in
+their form. It holds the first 30 queries, and for each query at most 15 products of
+each label, in the order of the labels' file. `uv run python -m
+wands_example.write_mini_set` writes it from a downloaded full set. Its scores show
+that the run works. They cannot be compared with scores on the full set, because most
+of each query's products are left out.
 
 `uv run python -m wands_example.load` fills a running server with the example. It
 reads the products through the reader, creates a collection, and sends the documents
 to `POST /collections/{name}/documents` in batches of 1,000, the limit of one upsert.
-It loads the mini set, or the full set when given its folder. When the collection
-exists it is used as it is, so a second run replaces the same documents. The package has no
-loading command of its own, because reading files of one format belongs to the example.
+It loads the mini set, or the full set when given its folder. The server is the one
+at `http://127.0.0.1:8000` and the collection is `wands`, unless `--server` and
+`--collection` name others. When the collection exists it is used as it is, so a
+second run replaces the same documents. The package has no loading command of its
+own, because reading files of one format belongs to the example.
 
-`uv run python -m wands_example.download` downloads the full set into a folder beside
-the repo. The run on the full set is done by hand and its report is recorded in the
-README. It is not part of the tests.
+`uv run python -m wands_example.download` downloads the full set into the folder
+`wands-data` beside the repo. The run on the full set is done by hand and its report
+is recorded in the README. It is not part of the tests.
+
+| File in `wands_example/` | What it holds |
+|---|---|
+| `read_wands.py` | The reader: the documents, the queries and the grades of a folder |
+| `download.py` | The download of the full set |
+| `write_mini_set.py` | The writing of the mini set from the full set |
+| `load.py` | The command that fills a running server |
 
 ## Rules
 

@@ -16,14 +16,14 @@ class FastembedEmbedder:
     another model, check both in fastembed's list of models.
     """
 
-    def __init__(self, model_name: str = MODEL_NAME) -> None:
-        self.model_name = model_name
-        self._model = TextEmbedding(model_name)
+    def __init__(self) -> None:
+        self.model_name = MODEL_NAME
+        self._model = TextEmbedding(MODEL_NAME)
         self.vector_length: int = self._model.embedding_size
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
         """One vector per text, in the order of the texts."""
-        return [vector.tolist() for vector in self._model.embed(list(texts))]
+        return [vector.tolist() for vector in self._model.passage_embed(list(texts))]
 
     def embed_query(self, text: str) -> list[float]:
         """The vector of a query. For this model it is the vector of the same text as

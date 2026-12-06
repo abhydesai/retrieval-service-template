@@ -295,3 +295,18 @@ differed on 18 queries. No tagger was scored against a list of true names.
   found. No setting turns the tagger off; the name guard is set to `off` for that.
 - The embedder returns the vectors as fastembed gives them, which for this model have
   unit norm.
+
+### 2026-12-05: choices made while the example's reader and commands were built, which the user has not yet confirmed
+
+- A product's text holds its parts on separate lines, and each attribute as
+  `key: value` on a line of its own.
+- When the data set labels a pair of a query and a product twice, the later label is
+  kept.
+- The mini set is written by a command in the example, `write_mini_set`, so that it
+  can be made again from the full set.
+- The mini set's three files are left out of the review of a pull request. They are
+  rows of the data set, and the code that writes them is reviewed.
+- The load command and the download use `httpx2`, which moves from the development
+  dependencies to the dependencies.
+- The load command waits up to 10 minutes for a reply, because one request embeds up
+  to 1,000 documents.

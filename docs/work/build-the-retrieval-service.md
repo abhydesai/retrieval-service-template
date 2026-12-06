@@ -60,7 +60,9 @@ enough to review.
       returns results; the same with the extra installed, with a tagged name in the
       reply. Rule 30.
 
-Stage 5, the example and the evaluation
+Stage 5, the example and the evaluation. Step 9 is two pull requests: the code, and
+then the mini set's files. The review reads its list of files to leave out from
+`main`, so the list has to be merged before the files are in a pull request.
 
 - [ ] 9. `wands_example/`: the reader, the mini set in `data/wands-mini/` with the
       data set's license, the download command and the load command. Proof: rules 36
@@ -138,3 +140,22 @@ the same vector for a text as a query and as a document, and a vector for a text
 past 512 tokens. The tagger's model is loaded through PyTorch, and its file is 611 MB.
 The model tagged "ACME" and not "Gracie Oaks" in "Gracie Oaks desk lamp by ACME", so
 the tags of a query with capitals differ from those of the same query in lower case.
+
+Step 9's first pull request holds the reader, the download, the writer of the mini
+set and the load command, with rules 36 and 37. The mini set's three files and the
+data set's license are written and wait for the second pull request. By hand, on this
+machine: the download wrote the three files of the full set, 96 MB. The writer gave a
+mini set of 30 queries, 1,113 labels and 1,093 products, the counts in
+`docs/spec/evaluation.md`, in 2.3 MB. The reader gave 42,994 documents for the full
+set, none with an empty text, and every document of the mini set equal to the same
+product read from the full set. The load command sent the mini set to a running
+server in 56 seconds, and again in 50 seconds with the count still 1,093. For the
+query "smart coffee table" each of the three searches returned the product of that
+name first, and a search with a filter on an attribute returned only products that
+hold it.
+
+Two facts of the data set found in step 9. Of its 233,448 labels, 1,575 repeat a pair
+of a query and a product, and 14 pairs have two different labels; the reader keeps
+the later one. And 29,550 products have an attribute key more than once after the
+empty pairs are dropped; the 32,184 in `docs/DECISIONS.md` also counted a product
+whose only repeated key is the empty one.

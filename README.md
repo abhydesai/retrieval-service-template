@@ -18,6 +18,23 @@ kind of document. The example is [WANDS](https://github.com/wayfair/WANDS), a pu
 data set of furniture search queries, and an evaluation compares the three ways of
 searching on it.
 
+## What it does
+
+- **Collections of documents in Postgres.** Collections are created, listed and deleted.
+  A batch of documents is stored all or none, and a document is deleted by its id.
+- **Three ways to search.** Vector search with an embedding model run locally, search by
+  words with BM25, and a hybrid that joins the two rankings.
+- **Metadata filters**, applied before the cut to the first k results.
+- **Number and name guards.** A result that lacks a number or a name the query asks for
+  is removed or ranked lower.
+- **A library with an HTTP server over it.** The library can be used without the server.
+- **An evaluation** that compares the three ways of searching against graded labels, run
+  on the WANDS furniture search data set.
+
+It compares a query with every stored vector, with no approximate index, and it has no
+reranker and does not split long documents. The full list of what is left out is in the
+["Not built" table of `docs/SPEC.md`](docs/SPEC.md#not-built-and-where-each-attaches).
+
 ## How it works
 
 A write embeds each document's text, counts its words, and stores both with the text

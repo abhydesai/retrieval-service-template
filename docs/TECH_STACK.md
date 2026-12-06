@@ -31,6 +31,9 @@ Update it in the same change that adds or replaces a choice.
 - `pint` for the conversions of the number guard, with the unit words listed in the
   settings file. The settings decide which words count as units, because the library
   by itself reads words such as "pcs" and "gray" as units.
+- `httpx2` for the HTTP calls of the example: the download and the load command. It is
+  the client that Starlette's test client is built on, so the load is tested in
+  process.
 - TOML for the settings. The database's address is read from the environment.
 - `pydantic` to check the settings file and the bodies of the HTTP requests. FastAPI
   brings it, and one strict model per table or body refuses an unknown key and a

@@ -8,6 +8,7 @@ license = "MIT"
 dependencies = [
     "fastapi>=0.165.2",
     "fastembed>=0.9.1",
+    "httpx2>=2.18.0",
     "pgvector>=0.5.1",
     "pint>=0.26.2",
     "psycopg[binary,pool]",
@@ -22,7 +23,6 @@ ner = [
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.0",
     "lefthook",
     "pytest",
     "pytest-cov",

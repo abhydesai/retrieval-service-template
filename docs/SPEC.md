@@ -59,8 +59,9 @@ file, the wiring and the HTTP layer are built, and tested in process with the sa
 made-up parts. The embedder, the name tagger and the command that starts the server
 are built, and were checked by hand with their models, since the tests download none.
 The example's reader and its three commands are built: the download, the writing of
-the mini set and the load into a running server. The mini set's files and the
-evaluation's run are not in the repo yet.
+the mini set and the load into a running server. The mini set is in
+`data/wands-mini/`, with the data set's license. The evaluation's run is not in the
+repo yet.
 `docs/work/build-the-retrieval-service.md` holds the build steps. Update this section
 in the change that builds a part.
 

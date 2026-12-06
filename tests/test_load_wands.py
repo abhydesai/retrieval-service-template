@@ -23,7 +23,11 @@ def test_documents_are_sent_in_batches_and_a_second_run_replaces_them(
     # One request of 1,001 documents would be refused, so a load that ends proves
     # the batches.
     assert load_documents(client, "c", documents) == 1_001
-    assert load_documents(client, "c", documents) == 1_001
+    changed = [Document("0", "monitor", {}), *documents[1:]]
+    assert load_documents(client, "c", changed) == 1_001
 
     (collection,) = client.get("/collections").json()["collections"]
     assert collection["document_count"] == 1_001
+    search = {"query": "monitor", "mode": "bm25", "k": 1}
+    (result,) = client.post("/collections/c/search", json=search).json()["results"]
+    assert result["id"] == "0"

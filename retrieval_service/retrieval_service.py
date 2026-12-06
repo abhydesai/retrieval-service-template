@@ -89,7 +89,11 @@ class RetrievalService:
         self._check_embedder(collection_name)
         vectors = self._embedder.embed_documents([d.text for d in documents])
         for document, vector in zip(documents, vectors, strict=True):
-            _check_vector(vector, f"the text of document {document.id!r}")
+            _check_vector(
+                vector,
+                self._embedder.vector_length,
+                f"the text of document {document.id!r}",
+            )
         return self._store.upsert_documents(
             collection_name,
             [
@@ -145,7 +149,7 @@ class RetrievalService:
         by_words: list[tuple[str, float]] = []
         if request.mode in ("vector", "hybrid"):
             vector = self._embedder.embed_query(request.query)
-            _check_vector(vector, "the query")
+            _check_vector(vector, self._embedder.vector_length, "the query")
             by_vector = self._store.nearest_documents(
                 collection_name, vector, request.filter
             )
@@ -220,7 +224,9 @@ def _apply_guard(
 
 def _as_reported(number: NumberRead) -> str:
     """A number of the query as the reply shows it, such as "quantity 15"."""
-    return f"{number.kind} {number.value:g}"
+    # A whole number is shown without a point, and no value is rounded.
+    value = number.value
+    return f"{number.kind} {int(value) if value.is_integer() else value}"
 
 
 def _check_count(count: int, what: str) -> None:
@@ -248,7 +254,12 @@ def _check_document(document: Document) -> None:
             )
 
 
-def _check_vector(vector: Sequence[float], of_what: str) -> None:
+def _check_vector(vector: Sequence[float], length: int, of_what: str) -> None:
+    if len(vector) != length:
+        raise InvalidRequestError(
+            f"the embedder gave a vector of {len(vector)} numbers for {of_what}, and"
+            f" says its vectors hold {length}"
+        )
     # Cosine is not defined for a vector of all zeros.
     if not any(vector):
         raise InvalidRequestError(

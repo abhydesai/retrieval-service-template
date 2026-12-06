@@ -76,7 +76,7 @@ def service_over(
             Document("b", "16 inch monitor monitor"),
             Document("c", "acme 16 inch monitor"),
             Document("d", "15 inch monitor by gracie oaks"),
-            Document("e", "38.1 cm monitor"),
+            Document("e", "38.1 cm monitor", {"panel": "matte"}),
             Document("f", "oak desk"),
         ],
     )
@@ -132,6 +132,35 @@ def test_each_way_of_searching_ranks_by_its_own_score(
     assert [(result.id, result.score) for result in fused] == [("a", 2 / 61)]
 
 
+@pytest.mark.parametrize("mode", ["vector", "bm25", "hybrid"])
+def test_each_way_of_searching_applies_the_filter_of_the_request(
+    store: PostgresDocumentStore, mode: SearchMode
+) -> None:
+    service = service_over(store, "off", "off")
+
+    # Without the filter "b" is first by words and "a" by id among equal vectors.
+    assert ids(service, "monitor", mode, k=1) != ["e"]
+    assert ids(service, "monitor", mode, filter={"panel": "matte"}) == ["e"]
+
+
+def test_a_vector_of_another_length_than_the_embedder_says_is_refused(
+    store: PostgresDocumentStore,
+) -> None:
+    service = service_over(store)
+
+    class OneNumberShort(WordCountEmbedder):
+        def embed_query(self, text: str) -> list[float]:
+            return super().embed_query(text)[:-1]
+
+    short = RetrievalService(store, OneNumberShort(), GuardSettings())
+
+    with pytest.raises(InvalidRequestError, match="2 numbers"):
+        short.upsert_documents("c", [Document("new", "lamp")])
+    with pytest.raises(InvalidRequestError, match="2 numbers"):
+        short.search("c", SearchRequest("monitor", "vector"))
+    assert ids(service, "lamp") == []
+
+
 def test_a_guard_follows_the_settings_unless_the_request_says(
     store: PostgresDocumentStore,
 ) -> None:
@@ -149,7 +178,9 @@ def test_the_reply_reports_what_the_guards_read_and_how_many_results_did_not_pas
     service = service_over(store, number_guard="remove", name_guard="rank_first")
 
     reply = service.search("c", SearchRequest("acme 15 inch monitor", "bm25"))
+    long_code = service.search("c", SearchRequest("part w003096809 1.5", "bm25"))
 
+    assert long_code.guards.numbers == ["code 3096809", "bare 1.5"]
     # Of the five monitors, "b" and "c" are 16 inches. Of the three left, "a" is acme.
     assert [result.id for result in reply.results] == ["a", "d", "e"]
     assert reply.guards == GuardReport(

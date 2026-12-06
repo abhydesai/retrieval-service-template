@@ -214,3 +214,18 @@ on Dec 5 2026. Its code has not been read.
 They are scored on 257 of the 480 queries, with only the shopper-facing attributes
 embedded and no guard, so they are not the same measurement as this run's. Step 11
 records the report in the README.
+
+Step 11's proof by hand, on this machine: the branch was cloned into an empty folder,
+and the commands of "Run it" in the README were run there as written. The server
+started, the load sent the mini set's 1,093 documents, and the search for "smart
+coffee table" returned three results, the first the product "smart coffee table with
+storage". The evaluation on the mini set printed its report there too. The embedding
+model's file was already in this machine's cache, so its download was not part of the
+proof. The requests of "Search your own documents" were sent to a running server, and
+the reply printed in the README is the one it gave.
+
+The architecture diagram was checked against `retrieval_service.py`. Its boxes and
+their order match the write path. On the search path the diagram and `docs/SPEC.md`
+show the query's numbers and names read before the search, and the code reads them
+after it, in `_apply_guards`. The reply is the same either way, so neither was changed.
+

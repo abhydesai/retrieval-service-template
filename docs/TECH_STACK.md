@@ -32,6 +32,9 @@ Update it in the same change that adds or replaces a choice.
   settings file. The settings decide which words count as units, because the library
   by itself reads words such as "pcs" and "gray" as units.
 - TOML for the settings. The database's address is read from the environment.
+- `pydantic` to check the settings file and the bodies of the HTTP requests. FastAPI
+  brings it, and one strict model per table or body refuses an unknown key and a
+  value of another kind with little code.
 - Docker Compose with the image `pgvector/pgvector:0.8.7-pg18` for the Postgres that
   the tests and the example use. `npm run check` starts it, on a person's machine and
   in CI.

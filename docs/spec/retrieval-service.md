@@ -186,6 +186,11 @@ is removed or ranked lower, as "What a guard does with a result" below describes
   18 and 18.
 - A unit word that is not in the settings is not a unit: `800 lumens` is the bare
   number 800 until `lumens` is added.
+- The unit words of the example settings were written for this template and have not
+  been checked against a data set. "in" after a number is read as inches also where it
+  is the preposition. The numbers of the WANDS queries that hold a digit were read
+  with them and compared by eye with the three kinds above, and none was read as the
+  wrong kind.
 
 ### When a number of the query has a match in a document
 
@@ -223,6 +228,10 @@ punctuation do not matter, and "gracie oaks" is not matched by "oaks by gracie".
 The tagger reads the query only. It makes two kinds of error: a name it does not tag
 gets no guard, and a plain word it tags as a name fails the results that lack that word.
 The reply lists the names tagged, so a caller can see either.
+
+The built tagger's tags can change with a query's capitals. Checked by hand, it tagged
+"gracie oaks" in "gracie oaks desk lamp", and "ACME" but not "Gracie Oaks" in "Gracie
+Oaks desk lamp by ACME".
 
 ## What a guard does with a result
 
@@ -277,6 +286,10 @@ Every body is JSON.
   is not a `k` of 5. A key the endpoint does not have is refused.
 - A result has the key `metadata` only when the request asked for it.
 - `GET /healthz` says that the process answers. It does not reach Postgres.
+- A document deleted between a search's ranking and the read of its text is left out
+  of the results.
+- The app keeps FastAPI's `/docs` and `/openapi.json`. Their description of a 422 is
+  the framework's and not the shape under "Errors".
 
 ## Errors
 
@@ -297,6 +310,8 @@ Every error has one shape: `{"error": {"code", "message"}}`.
   The driver raises it when a connection cannot be made or is lost, and for some
   other failures of the server, which the service does not tell apart. The reply does
   not hold the driver's text, which goes to the log.
+- A request that finds no free connection waits for one for the pool's time limit, 30
+  seconds, before it is answered `store_unavailable`.
 
 ## Settings
 

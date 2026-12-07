@@ -142,6 +142,35 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | Answering a question from the retrieved text | A separate system that calls this service as its retriever |
 | A container for the service, TLS and deployment | Outside the package, around the command that starts the server |
 
+## At scale: what breaks first, and where the fix attaches
+
+The service runs as one process, with the embedding model, and the name tagger when it is
+installed, in that process. Every collection is in one Postgres. Vector search compares
+the query with every vector of the collection, with no approximate index, and BM25 is
+scored in Python from the word counts Postgres returns. Nothing is kept in the server's
+memory between requests, so more copies of the server can run against the one Postgres.
+Each row below is a break that comes with growth, in the order it comes, and the fix in
+this design.
+
+| What breaks | What grows | The sign | The fix | Where it attaches |
+|---|---|---|---|---|
+| Writes wait on the embedding in the server's process | Documents written, including documents sent again | The load of the 42,994 WANDS products, which embeds every one, took 1,752 seconds. The example's loader waits up to 10 minutes for the reply to one upsert of 1,000 documents. Searches on the same copy slow while a load runs, as both use the process's CPU | An embedding model called over a network. It reports the same `model_name` and `vector_length` the collections were made with, or every existing collection answers 409 `embedder_mismatch` | A new implementation of `Embedder`, made in `create_server_app` in `start_server.py` in place of `FastembedEmbedder` |
+| Requests wait for a connection to Postgres | Requests that reach Postgres at once in one copy. Each copy keeps a pool of connections, made with no size, so it holds psycopg_pool's default of 4. A write holds one for its whole transaction | Latency rises while Postgres has spare capacity. A request that waits 30 seconds gets 503 `store_unavailable`, the same reply as a Postgres that is down. `GET /healthz` still answers 200, as it does not reach Postgres | A pool size set to the requests a copy holds at once, with the sum over all copies within Postgres's limit on connections | `open_document_store` in `postgres_document_store.py`, where the pool is made |
+| With the name tagger installed, every search runs its model in the server's process | Searches per second | Search latency rises with concurrent searches while Postgres has spare capacity. The tagger took 14.5 ms per WANDS query through PyTorch | A cheaper tagger, such as a list of known names. Or `name_guard` set to `off`, with which the tagger is not called | A new implementation of `NameTagger`, made in `create_server_app` in `start_server.py`, or the `[guards]` settings |
+| A guard set to `remove` returns fewer than k results | Documents per collection: more documents near a query compete for the 100 results each search gives the guards | No error. Replies are shorter than k, or empty, with a high `removed_by_number_guard` or `removed_by_name_guard` | `rank_first`, which keeps every result and puts those that pass first, though it still sees only the first 100. Where a number or a name is a requirement, the caller stores it in the metadata and sends it as a `filter`, which is applied before the cut | The `[guards]` settings or the request's `number_guard` and `name_guard`, and the caller's metadata and `filter`. No code change |
+| Search by words reads more rows as the collection grows | Documents per collection. Postgres returns a row for every document that passes the filter and holds a word of the query, and counts the documents that hold each word over the whole collection at each search. No words are left out, so a word such as "with" is held by many documents | `bm25` and `hybrid` latency and the server's memory rise with the collection's size, most for queries with common words. `vector` is not affected | Stop words, so the most common words are neither stored nor read. Every document is sent again, as the counts are stored at the write. Scores change, and so does the name guard, which splits texts with the same function | `split_into_words` in `split_into_words.py`, a change to the code |
+| Vector search compares every vector | Documents per collection that pass the filter, times vector and hybrid searches per second | `vector` and `hybrid` latency rises in line with the collection's document count, with Postgres's CPU busy on the ordering | An approximate vector index per collection, over the vector column cast to the collection's length. The order is then no longer exact, so rule 20 of `docs/spec/retrieval-service.md` changes and the evaluation is run again | `nearest_documents` in `postgres_document_store.py`, with the index made where the store creates its tables. A database that holds data needs the migration tool of the "Not built" table |
+| Writes to one collection run one after another | Writers to one collection at once. Each write locks the collection's row, so that the totals BM25 needs stay right | Upserts to one collection slow as writers are added, while writes to other collections do not. A waiting write holds its connection, which brings on the second row | One writer per collection, sending batches of up to 1,000 documents | The caller, at `POST /collections/{name}/documents`. No code change. The lock is taken in `_lock_collection` in `postgres_document_store.py` |
+| One caller's load slows every other caller | Callers | A bulk load from one caller slows the searches of all callers on that copy and holds its connections. The service cannot tell callers apart | Callers' keys and rate limits | Middleware where the app is created, in `create_app` in `create_app.py` |
+| One Postgres carries every collection | Documents, collections, searches and writes, across all copies. `word_counts` holds a row for each distinct word of each document | Postgres's CPU or disk is busy while the copies are not. Searches slow during a bulk load into any collection | Collections spread across several databases, each collection whole in one | A new implementation of `DocumentStore`, made in `build_service` in `service_wiring.py` in place of `open_document_store` |
+
+The first break comes with the documents written, at one copy: each upsert embeds every
+text in the server's process. The fixes that change code around the swap points are the
+pool's size, stop words, the approximate index and callers' rate limits. The embedder,
+the name tagger and several databases are new implementations of a swap point, and the
+guards' short replies and the writes to one collection are met by settings and by the
+caller.
+
 ## Areas
 
 - Retrieval service: the tables, the request paths, the guards and the rules.

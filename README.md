@@ -296,6 +296,15 @@ made-up answer document embedded in place of the query (HyDE), is listed with wh
 each would attach in the
 ["Not built" table of `docs/SPEC.md`](docs/SPEC.md#not-built-and-where-each-attaches).
 
+## At scale
+
+The embedding model runs in the server's process, so the first break comes with the
+documents written: each upsert embeds every text there, and searches on that copy slow
+while a load runs. The exact vector search, with no approximate index, is one of the
+breaks that follow as collections grow. They are listed in order with their fix and
+where it attaches in
+["At scale" in `docs/SPEC.md`](docs/SPEC.md#at-scale-what-breaks-first-and-where-the-fix-attaches).
+
 ## Files
 
 | File | What it holds |

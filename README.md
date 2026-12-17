@@ -146,8 +146,8 @@ limit, error and setting.
 
 The name guard needs the name tagger, which is an optional extra because it brings
 PyTorch. `uv sync --extra ner` installs it, and the next start of the server downloads
-its model and tags the names in each query. Without it the service runs and the name
-guard does nothing.
+its model. The names in a query are tagged when the name guard is on for the search.
+Without the tagger the service runs and the name guard does nothing.
 
 The service is a library with the HTTP layer over it. `wands_example/evaluate.py`
 shows the library used with no server.

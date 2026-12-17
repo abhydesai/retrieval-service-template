@@ -50,7 +50,7 @@ common cases.
 | The queries or the documents are not in English | Another embedding model, and a look at `split_into_words`, which has no stemming |
 | The queries hold quantities in units the example does not list | The unit words in the settings file. No code changes |
 | A result with another number is wrong, or only less good | `number_guard = "remove"` or `"rank_first"` in the settings file. Both guards are `off` in the example |
-| The queries hold names, such as brands | The extra `ner`, and the labels of the name tagger in the settings file |
+| The queries hold names, such as brands | The extra `ner`, the labels of the name tagger in the settings file, and `name_guard = "remove"` or `"rank_first"` there |
 | The names are known in advance | A new class that implements `NameTagger` over the list of names |
 | A search is limited by a range, or by one of several values | A change to the function that turns a filter into query conditions |
 | More documents than a search over every vector serves in time | An index made per collection in the store |

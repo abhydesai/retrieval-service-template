@@ -80,7 +80,10 @@ class DocumentStore(Protocol):
     def delete_documents_by_filter(
         self, collection_name: str, filter: Mapping[str, MetadataScalar]
     ) -> int:
-        """Deletes every document that passes the filter, and returns how many."""
+        """Deletes every document that passes the filter, and returns how many.
+
+        An empty filter passes every document. The service refuses one before the call.
+        """
         ...
 
     def nearest_documents(

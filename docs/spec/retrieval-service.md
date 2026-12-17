@@ -277,8 +277,9 @@ Every body is JSON.
 | Documents in one upsert, and ids in one delete | 1,000 |
 | `k` | 1 to 100, and 10 when not given |
 
-- Documents are deleted with `POST` and a list, because an id may hold a "/".
-- A delete gives `ids` or `filter`. A body with both, or with neither, is refused.
+- Documents are deleted with `POST` and a body, because an id may hold a "/".
+- A delete gives `ids` or `filter`. A body with both, or with neither, is refused, and
+  so is a key sent as `null`.
 - A delete by ids replies with how many of the ids existed.
 - A delete by a filter takes the filter a search takes, under "The filter". Every
   document of the collection that passes is deleted in one transaction, and the limit

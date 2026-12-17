@@ -297,6 +297,18 @@ def test_a_delete_by_filter_removes_what_passes_and_refuses_an_empty_filter(
     assert sorted(ids(service, "monitor desk")) == ["b", "c", "d", "e", "f"]
 
 
+def test_a_delete_by_filter_is_not_held_to_the_limit_on_ids_in_one_delete(
+    store: PostgresDocumentStore,
+) -> None:
+    service = service_over(store)
+    pieces = [Document(f"p{n}", "lamp", {"source": "manual"}) for n in range(1001)]
+    service.upsert_documents("c", pieces[:1000])
+    service.upsert_documents("c", pieces[1000:])
+
+    assert service.delete_documents_by_filter("c", {"source": "manual"}) == 1001
+    assert store.read_collection("c").document_count == 6
+
+
 def test_a_collection_takes_only_a_name_of_the_allowed_form(
     store: PostgresDocumentStore,
 ) -> None:

@@ -97,13 +97,15 @@ def test_documents_are_deleted_by_a_filter_given_in_place_of_ids(
         client.post(path, json={"ids": ["b"], "filter": {"panel": "matte"}}),
         client.post(path, json={}),
         client.post(path, json={"filter": {}}),
+        client.post(path, json={"ids": ["b"], "filter": None}),
+        client.post(path, json={"ids": None, "filter": {"panel": "matte"}}),
     ]
     search = {"query": "monitor", "mode": "bm25"}
     left = client.post("/collections/c/search", json=search).json()["results"]
 
     assert (deleted.status_code, deleted.json()) == (200, {"deleted": 1})
     assert (none_pass.status_code, none_pass.json()) == (200, {"deleted": 0})
-    assert [error_of(reply) for reply in refused] == [(422, "invalid_request")] * 3
+    assert [error_of(reply) for reply in refused] == [(422, "invalid_request")] * 5
     # Document a passed the filter, and no refused request deleted b or e.
     assert sorted(result["id"] for result in left) == ["b", "c", "d", "e"]
 

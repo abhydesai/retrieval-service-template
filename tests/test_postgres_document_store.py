@@ -115,6 +115,8 @@ def test_a_delete_by_filter_removes_the_documents_that_pass_and_no_other(
         to_store("a", "oak desk with oak legs", metadata={"source": "other"}),
         to_store("b", "pine desk"),
         to_store("c", "oak shelf", metadata={"source": "manual-2", "part": 1}),
+        # Passes one key of the filter and not the other.
+        to_store("f", "pine legs", metadata={"source": "manual", "part": 2}),
     ]
     gone = [
         to_store("d", "oak oak oak shelf", metadata={"source": "manual", "part": 1}),
@@ -122,6 +124,8 @@ def test_a_delete_by_filter_removes_the_documents_that_pass_and_no_other(
     ]
     store_with(store, "with-delete", *kept, *gone)
     store_with(store, "never-held", *kept)
+    # A document of another collection that passes the filter stays.
+    store_with(store, "other", gone[0])
 
     assert store.delete_documents_by_filter("with-delete", {"source": "none"}) == 0
     deleted = store.delete_documents_by_filter(
@@ -129,18 +133,21 @@ def test_a_delete_by_filter_removes_the_documents_that_pass_and_no_other(
     )
 
     assert deleted == 2
-    assert set(store.read_documents("with-delete", ["a", "b", "c", "d", "e"])) == {
+    assert set(store.read_documents("with-delete", ["a", "b", "c", "d", "e", "f"])) == {
         "a",
         "b",
         "c",
+        "f",
     }
+    assert set(store.read_documents("other", ["d"])) == {"d"}
     # Rule 18: the scores are those of a collection that never held the two.
     scores = bm25_scores(store, "with-delete", "oak desk shelf pine")
     assert scores == bm25_scores(store, "never-held", "oak desk shelf pine")
-    # Rule 19: a "oak desk with oak legs", b "pine desk" and c "oak shelf" are left.
+    # Rule 19: a "oak desk with oak legs", b "pine desk", c "oak shelf" and
+    # f "pine legs" are left.
     _, collection = store.read_word_counts("with-delete", ["oak"], {})
-    assert (collection.document_count, collection.word_count) == (3, 9)
-    assert store.read_collection("with-delete").document_count == 3
+    assert (collection.document_count, collection.word_count) == (4, 11)
+    assert store.read_collection("with-delete").document_count == 4
 
 
 def test_after_upserts_and_deletes_the_totals_equal_the_totals_counted(

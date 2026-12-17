@@ -57,6 +57,14 @@ class DocumentsToDelete(_Body):
     ids: list[str] | None = None
     filter: dict[str, MetadataScalar] | None = None
 
+    @field_validator("ids", "filter")
+    @classmethod
+    def _a_key_sent_is_not_null(cls, value: Any) -> Any:
+        # Runs on a value that was sent, so `None` below means a key left out.
+        if value is None:
+            raise ValueError("leave the key out, a delete gives ids or a filter")
+        return value
+
 
 class SearchToRun(_Body):
     query: str

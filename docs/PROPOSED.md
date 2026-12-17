@@ -23,14 +23,6 @@ fix or a change that someone raised and that may or may not be done.
 
 ## List
 
-### 2026-12-17: both guards default to `off`, or move out of the service to sit beside the example
-
-- Why: the number guard and the name guard are rules of a product search, and the
-  service is meant for any documents. A pipeline that answers questions from a handbook
-  had to send both as `off`, because the number guard removed the passage that answered
-  a question holding a number. This would change the 2026-12-05 entries on the guards in
-  `docs/DECISIONS.md`.
-
 ### 2026-12-17: the evaluation's main table compares the three ways of searching with both guards off
 
 - Why: the tables are run with the guards as the settings give them, so the main table

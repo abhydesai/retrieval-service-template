@@ -315,6 +315,7 @@ where it attaches in
 | `docs/spec/evaluation.md` | The metrics, the comparison and the WANDS example |
 | `docs/DECISIONS.md` | What was chosen and what was turned down |
 | `docs/TECH_STACK.md` | The main technology choices |
+| `docs/work/default-the-guards-to-off.md` | The work in progress: both guards default to `off` |
 | `docs/agents/START.md` | The steps an agent follows in a repo started from this template |
 | `retrieval_service/` | The package. `docs/spec/retrieval-service.md` lists its modules |
 | `retrieval_service/evaluation/` | The metrics, the run and the report of the evaluation |

@@ -35,8 +35,8 @@ COLLECTION_NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,62}")
 class GuardSettings:
     """What each guard does when a request does not say, and how numbers are read."""
 
-    number_guard: GuardSetting = "remove"
-    name_guard: GuardSetting = "remove"
+    number_guard: GuardSetting = "off"
+    name_guard: GuardSetting = "off"
     unit_tolerance: float = 0.01
     unit_words: Mapping[str, UnitWord] = field(default_factory=dict)
 

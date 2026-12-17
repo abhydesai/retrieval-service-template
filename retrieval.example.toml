@@ -2,8 +2,8 @@
 # the environment variable RETRIEVAL_CONFIG.
 
 [guards]
-number_guard = "remove"    # the default when a request does not say:
-name_guard = "remove"      # "remove", "rank_first" or "off"
+number_guard = "off"       # the default when a request does not say:
+name_guard = "off"         # "remove", "rank_first" or "off"
 unit_tolerance = 0.01      # quantities with units; bare numbers must be equal
 
 [name_tagger]

@@ -172,6 +172,26 @@ def test_a_guard_follows_the_settings_unless_the_request_says(
     assert len(ids(removing, "15 inch monitor", number_guard="rank_first")) == 5
 
 
+def test_with_no_guard_in_the_request_or_the_settings_a_search_removes_nothing(
+    store: PostgresDocumentStore,
+) -> None:
+    service = RetrievalService(
+        store,
+        WordCountEmbedder(),
+        GuardSettings(unit_words=UNIT_WORDS),
+        TaggerOfKnownNames(),
+    )
+    service.create_collection("c")
+    service.upsert_documents(
+        "c", [Document("a", "acme 15 inch monitor"), Document("b", "16 inch monitor")]
+    )
+
+    reply = service.search("c", SearchRequest("acme 15 inch monitor", "vector"))
+
+    assert {result.id for result in reply.results} == {"a", "b"}
+    assert reply.guards == GuardReport(numbers=[], names=[])
+
+
 def test_the_reply_reports_what_the_guards_read_and_how_many_results_did_not_pass(
     store: PostgresDocumentStore,
 ) -> None:

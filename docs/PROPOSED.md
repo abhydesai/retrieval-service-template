@@ -22,9 +22,3 @@ fix or a change that someone raised and that may or may not be done.
 ```
 
 ## List
-
-### 2026-12-17: documents can be deleted by a metadata filter
-
-- Why: a caller that stores one source document as several pieces cannot remove them
-  without knowing every id. The RAG pipeline template works around it by deleting a
-  fixed range of 1,000 ids, in a second request after the upsert.

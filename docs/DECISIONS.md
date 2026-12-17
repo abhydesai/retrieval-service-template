@@ -357,3 +357,13 @@ differed on 18 queries. No tagger was scored against a list of true names.
 - Rejected or not built: an email or forwarding address for reports, since the maintainer
   is one person; the Contributor Covenant, whose promise to investigate every report one
   person cannot keep.
+
+### 2026-12-17: documents can be deleted by a metadata filter
+
+- Why: a caller that stores one source document as several pieces could remove them
+  only by knowing every id. The delete endpoint takes a filter in place of ids, the
+  same filter a search takes, and deletes every document that passes it in one
+  transaction.
+- An empty filter is refused, since it would pass every document, and a collection is
+  emptied by deleting it. The limit on ids in one delete does not apply to a filter.
+- Rejected or not built: a replace of a source document's pieces in one request.

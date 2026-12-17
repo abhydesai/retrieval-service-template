@@ -53,8 +53,9 @@ class DocumentsToUpsert(_Body):
     documents: list[DocumentToUpsert]
 
 
-class IdsToDelete(_Body):
-    ids: list[str]
+class DocumentsToDelete(_Body):
+    ids: list[str] | None = None
+    filter: dict[str, MetadataScalar] | None = None
 
 
 class SearchToRun(_Body):
@@ -119,8 +120,14 @@ def create_app(
         return {"upserted": service.upsert_documents(name, documents)}
 
     @app.post("/collections/{name}/documents/delete")
-    def delete_documents(name: str, body: IdsToDelete) -> dict[str, int]:
-        return {"deleted": service.delete_documents(name, body.ids)}
+    def delete_documents(name: str, body: DocumentsToDelete) -> dict[str, int]:
+        # Which of the two keys a body gives is a matter of the body, so it is checked
+        # here. The service has one method for each.
+        if body.ids is not None and body.filter is None:
+            return {"deleted": service.delete_documents(name, body.ids)}
+        if body.filter is not None and body.ids is None:
+            return {"deleted": service.delete_documents_by_filter(name, body.filter)}
+        raise InvalidRequestError("a delete gives either ids or a filter, and not both")
 
     @app.post("/collections/{name}/search")
     def search(name: str, body: SearchToRun) -> dict[str, Any]:

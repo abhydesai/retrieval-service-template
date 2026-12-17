@@ -77,6 +77,12 @@ class DocumentStore(Protocol):
         """Returns how many of the ids existed."""
         ...
 
+    def delete_documents_by_filter(
+        self, collection_name: str, filter: Mapping[str, MetadataScalar]
+    ) -> int:
+        """Deletes every document that passes the filter, and returns how many."""
+        ...
+
     def nearest_documents(
         self,
         collection_name: str,

@@ -16,6 +16,7 @@ from retrieval_service.retrieval_types import (
     DocumentToStore,
     GuardReport,
     GuardSetting,
+    MetadataScalar,
     SearchReply,
     SearchRequest,
     SearchResult,
@@ -111,6 +112,20 @@ class RetrievalService:
             raise InvalidRequestError("an id to delete is empty")
         self._check_embedder(collection_name)
         return self._store.delete_documents(collection_name, ids)
+
+    def delete_documents_by_filter(
+        self, collection_name: str, filter: Mapping[str, MetadataScalar]
+    ) -> int:
+        """Delete the documents that pass a filter, and return how many there were."""
+        # An empty filter would pass every document. However many documents a filter
+        # passes, they are deleted: the limit on one request is for a list of ids.
+        if not filter:
+            raise InvalidRequestError(
+                "the filter to delete by is empty; to remove every document, delete"
+                " the collection"
+            )
+        self._check_embedder(collection_name)
+        return self._store.delete_documents_by_filter(collection_name, filter)
 
     def search(self, collection_name: str, request: SearchRequest) -> SearchReply:
         """Search a collection in the way the request names, and apply the guards."""

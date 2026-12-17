@@ -1,4 +1,4 @@
-"""Rules 16 to 23: the store's writes and reads, against Postgres."""
+"""Rules 16 to 23 and 40: the store's writes and reads, against Postgres."""
 
 from collections import Counter
 
@@ -106,6 +106,41 @@ def test_after_a_delete_every_bm25_score_equals_a_collection_that_never_held_it(
     scores = bm25_scores(store, "with-delete", "oak desk shelf")
     assert scores == bm25_scores(store, "never-held", "oak desk shelf")
     assert [id for id, _ in scores] == ["a", "b"]
+
+
+def test_a_delete_by_filter_removes_the_documents_that_pass_and_no_other(
+    store: PostgresDocumentStore,
+) -> None:
+    kept = [
+        to_store("a", "oak desk with oak legs", metadata={"source": "other"}),
+        to_store("b", "pine desk"),
+        to_store("c", "oak shelf", metadata={"source": "manual-2", "part": 1}),
+    ]
+    gone = [
+        to_store("d", "oak oak oak shelf", metadata={"source": "manual", "part": 1}),
+        to_store("e", "pine shelf", metadata={"source": ["manual", "index"], "part": 1}),
+    ]
+    store_with(store, "with-delete", *kept, *gone)
+    store_with(store, "never-held", *kept)
+
+    assert store.delete_documents_by_filter("with-delete", {"source": "none"}) == 0
+    deleted = store.delete_documents_by_filter(
+        "with-delete", {"source": "manual", "part": 1}
+    )
+
+    assert deleted == 2
+    assert set(store.read_documents("with-delete", ["a", "b", "c", "d", "e"])) == {
+        "a",
+        "b",
+        "c",
+    }
+    # Rule 18: the scores are those of a collection that never held the two.
+    scores = bm25_scores(store, "with-delete", "oak desk shelf pine")
+    assert scores == bm25_scores(store, "never-held", "oak desk shelf pine")
+    # Rule 19: a "oak desk with oak legs", b "pine desk" and c "oak shelf" are left.
+    _, collection = store.read_word_counts("with-delete", ["oak"], {})
+    assert (collection.document_count, collection.word_count) == (3, 9)
+    assert store.read_collection("with-delete").document_count == 3
 
 
 def test_after_upserts_and_deletes_the_totals_equal_the_totals_counted(
@@ -217,6 +252,7 @@ def test_every_method_that_names_a_missing_collection_says_it_is_not_found(
         lambda: store.delete_collection("none"),
         lambda: store.upsert_documents("none", [to_store("a", "x")]),
         lambda: store.delete_documents("none", ["a"]),
+        lambda: store.delete_documents_by_filter("none", {"a": 1}),
         lambda: store.nearest_documents("none", EAST, {}),
         lambda: store.read_word_counts("none", ["x"], {}),
         lambda: store.read_documents("none", ["a"]),

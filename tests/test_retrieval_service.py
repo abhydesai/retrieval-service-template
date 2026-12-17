@@ -285,6 +285,18 @@ def test_a_deleted_document_and_a_deleted_collection_are_no_longer_searched(
         ids(service, "monitor")
 
 
+def test_a_delete_by_filter_removes_what_passes_and_refuses_an_empty_filter(
+    store: PostgresDocumentStore,
+) -> None:
+    service = service_over(store, number_guard="off")
+
+    assert service.delete_documents_by_filter("c", {"colours": "grey"}) == 1
+    assert sorted(ids(service, "monitor")) == ["b", "c", "d", "e"]
+    with pytest.raises(InvalidRequestError, match="empty"):
+        service.delete_documents_by_filter("c", {})
+    assert sorted(ids(service, "monitor desk")) == ["b", "c", "d", "e", "f"]
+
+
 def test_a_collection_takes_only_a_name_of_the_allowed_form(
     store: PostgresDocumentStore,
 ) -> None:

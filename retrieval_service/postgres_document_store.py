@@ -5,6 +5,7 @@ be reached raises psycopg's own error, which the HTTP layer turns into one reply
 """
 
 from collections.abc import Mapping, Sequence
+from typing import LiteralString
 
 import psycopg
 from pgvector import Vector
@@ -63,6 +64,8 @@ CREATE INDEX IF NOT EXISTS word_counts_of_a_document
 SETUP_LOCK = 7_301_905
 
 COLLECTION_COLUMNS = "name, embedding_model, vector_length, document_count"
+# The condition of a delete by ids, which takes the list of ids as its parameter.
+WITH_AN_ID: list[LiteralString] = ["id = ANY(%s)"]
 
 
 def _register_vector_type(connection: psycopg.Connection) -> None:
@@ -161,7 +164,9 @@ class PostgresDocumentStore:
             # A replaced document is deleted and written again, so its old word counts
             # go with it and the totals change by the difference.
             entries = list(by_id.values())
-            removed, removed_words = _delete_rows(connection, collection_id, list(by_id))
+            removed, removed_words = _delete_rows(
+                connection, collection_id, WITH_AN_ID, [list(by_id)]
+            )
             _insert_rows(connection, collection_id, entries)
             written_words = sum(sum(entry.word_counts.values()) for entry in entries)
             _change_totals(
@@ -176,7 +181,26 @@ class PostgresDocumentStore:
         """Delete documents by id, and return how many existed."""
         with self._pool.connection() as connection:
             collection_id, _ = _lock_collection(connection, collection_name)
-            removed, removed_words = _delete_rows(connection, collection_id, ids)
+            removed, removed_words = _delete_rows(
+                connection, collection_id, WITH_AN_ID, [list(ids)]
+            )
+            _change_totals(
+                connection, collection_id, documents=-removed, words=-removed_words
+            )
+        return removed
+
+    def delete_documents_by_filter(
+        self, collection_name: str, filter: Mapping[str, MetadataScalar]
+    ) -> int:
+        """Delete the documents that pass a filter, and return how many there were."""
+        # An empty filter has no condition, so it deletes every document of the
+        # collection. The service refuses one before it reaches the store.
+        conditions, parameters = filter_conditions(filter)
+        with self._pool.connection() as connection:
+            collection_id, _ = _lock_collection(connection, collection_name)
+            removed, removed_words = _delete_rows(
+                connection, collection_id, conditions, parameters
+            )
             _change_totals(
                 connection, collection_id, documents=-removed, words=-removed_words
             )
@@ -290,13 +314,19 @@ def _lock_collection(connection: psycopg.Connection, name: str) -> tuple[int, in
 
 
 def _delete_rows(
-    connection: psycopg.Connection, collection_id: int, ids: Sequence[str]
+    connection: psycopg.Connection,
+    collection_id: int,
+    conditions: Sequence[LiteralString],
+    parameters: Sequence[object],
 ) -> tuple[int, int]:
-    """Delete documents, and return how many existed and how many words they held."""
+    """Delete the documents of a collection that meet every condition.
+
+    Returns how many there were and how many words they held.
+    """
+    where = " AND ".join(["collection_id = %s", *conditions])
     rows = connection.execute(
-        "DELETE FROM documents WHERE collection_id = %s AND id = ANY(%s)"
-        " RETURNING word_count",
-        (collection_id, list(ids)),
+        f"DELETE FROM documents WHERE {where} RETURNING word_count",
+        (collection_id, *parameters),
     ).fetchall()
     return len(rows), sum(row[0] for row in rows)
 

@@ -175,30 +175,30 @@ uv run python -m wands_example.evaluate ../wands-data
 ### The report of a run on the full set
 
 On the full set hybrid search scored highest of the three ways, with a mean NDCG at 10
-of 0.748 against 0.730 for vector search and 0.670 for search by words. The run was
-made on Dec 5 2026 on a laptop, with `retrieval.example.toml` and no name tagger
-installed. The three tables are the report as the command printed it, with the best
-numbers put in bold.
+of 0.758 against 0.738 for vector search and 0.676 for search by words. The run was
+made on Dec 17 2026 on a laptop, with `retrieval.example.toml`, which sets both
+guards to `off`, and no name tagger installed. The three tables are the report as the
+command printed it, with the best numbers put in bold.
 
 | Way | NDCG at 10 | Precision at 10 | Labelled share | Queries | Left out |
 | --- | --- | --- | --- | --- | --- |
-| vector | 0.730 | 0.793 | 0.812 | 479 | 1 |
-| bm25 | 0.670 | 0.726 | 0.778 | 479 | 1 |
-| hybrid | **0.748** | **0.805** | **0.839** | 479 | 1 |
+| vector | 0.738 | 0.804 | 0.824 | 479 | 1 |
+| bm25 | 0.676 | 0.734 | 0.792 | 479 | 1 |
+| hybrid | **0.758** | **0.820** | **0.856** | 479 | 1 |
 
 <sub>Bold marks the best of the three numbers in a column.</sub><br>
 <sub>Labelled share: the share of the 10 results that have any label for the query. A
 result with no label counts as grade 0.</sub><br>
 <sub>Left out: a query with no label of grade 2 or 1.</sub><br>
-<sub>The number guard was set to `remove`, as the example settings give it.</sub>
+<sub>Both guards were `off`, as the example settings give them.</sub>
 
 Hybrid search is highest on all three metrics, and search by words lowest.
 
 | Pair | Difference | 95% range | The range holds 0 |
 | --- | --- | --- | --- |
-| vector minus bm25 | +0.060 | +0.042 to +0.080 | no |
-| vector minus hybrid | -0.018 | -0.029 to -0.005 | no |
-| bm25 minus hybrid | -0.078 | -0.093 to -0.063 | no |
+| vector minus bm25 | +0.063 | +0.044 to +0.083 | no |
+| vector minus hybrid | -0.020 | -0.032 to -0.007 | no |
+| bm25 minus hybrid | -0.082 | -0.098 to -0.067 | no |
 
 <sub>Difference: of the two ways' mean NDCG at 10.</sub><br>
 <sub>The range comes from resampling the queries 1,000 times with a fixed seed.</sub>
@@ -245,6 +245,9 @@ wrong result depends on the use, and the guard's setting is that choice.
 | --- | --- |
 | The load of the 42,994 products | 1,752 |
 | The queries, for all three tables | 206 |
+
+<sub>The seconds are from the run of Dec 5 2026. During the run of Dec 17 the laptop
+was also doing other work.</sub>
 
 Most of the run's time is the load, which embeds every product.
 

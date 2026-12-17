@@ -31,11 +31,16 @@ def test_the_app_writes_and_searches_with_the_parts_it_was_given(
                 ]
             },
         )
+        search = {"query": "acme monitor", "mode": "vector"}
+        unguarded = client.post("/collections/c/search", json=search).json()
         reply = client.post(
-            "/collections/c/search", json={"query": "acme monitor", "mode": "vector"}
+            "/collections/c/search", json={**search, "name_guard": "remove"}
         ).json()
 
-    # The example's name guard removes the monitor that is not Acme's.
+    # The example settings turn no guard on, so both monitors are returned.
+    assert {result["id"] for result in unguarded["results"]} == {"a", "b"}
+    assert unguarded["guards"]["names"] == []
+    # The name guard, turned on in the request, removes the monitor that is not Acme's.
     assert [result["id"] for result in reply["results"]] == ["a"]
     assert reply["guards"]["names"] == ["acme"]
 

@@ -50,7 +50,8 @@ def test_the_settings_file_fills_the_guards_and_the_name_tagger(tmp_path: Path) 
 def test_the_example_settings_file_is_read_without_error() -> None:
     settings = read_settings(EXAMPLE_SETTINGS)
 
-    assert settings.guards.number_guard == "remove"
+    assert settings.guards.number_guard == "off"
+    assert settings.guards.name_guard == "off"
     assert settings.guards.unit_words['"'] == settings.guards.unit_words["inch"]
 
 

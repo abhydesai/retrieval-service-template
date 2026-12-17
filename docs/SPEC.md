@@ -33,7 +33,8 @@ query is searched in one of three ways, which the request names:
 A search can be limited to documents whose metadata holds given values. Two guards
 act on a result that does not hold a number or a name the query asks for, because an
 embedding model places "15 inch" and "16 inch" close together. Each guard is set to
-remove such a result or to rank it after the results that hold them.
+remove such a result or to rank it after the results that hold them. Both guards are
+off by default.
 
 The service is a library with an HTTP layer over it. The library can be used without
 the server.
@@ -83,7 +84,7 @@ A search, `POST /collections/{name}/search`, takes this path:
 
 1. The request is checked. The way of searching must be named.
 2. Guards. The numbers in the query are read. If a name tagger is installed, the names
-   in the query are tagged.
+   in the query are tagged. A guard that is off reads nothing.
 3. Search. Vector search asks Postgres for the 100 nearest documents that pass the
    filter. Search by words reads the word counts of the documents that pass the filter
    and hold a word of the query, and scores them with BM25. Hybrid search does both and
@@ -112,8 +113,8 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | A metadata filter, applied before the cut to k, where a stored value can be a list | Core |
 | Storage in Postgres with pgvector | Core |
 | One embedder, `bge-small-en-v1.5` run locally | Core |
-| A number guard, set in the settings and in a request to remove a result, to rank it lower, or off | Extra |
-| A name guard with a name tagger, installed as an optional extra | Extra |
+| A number guard, set in the settings and in a request to remove a result, to rank it lower, or off, and off by default | Extra |
+| A name guard with a name tagger, installed as an optional extra, and off by default | Extra |
 | An evaluation that compares the three ways of searching against graded labels | Extra |
 | The WANDS example: a mini set in the repo, a command that loads it into a running server, a command that runs the evaluation on it, and a command that downloads the full set | Extra |
 
@@ -156,7 +157,7 @@ this design.
 |---|---|---|---|---|
 | Writes wait on the embedding in the server's process | Documents written, including documents sent again | The load of the 42,994 WANDS products, which embeds every one, took 1,752 seconds. The example's loader waits up to 10 minutes for the reply to one upsert of 1,000 documents. Searches on the same copy slow while a load runs, as both use the process's CPU | An embedding model called over a network. It reports the same `model_name` and `vector_length` the collections were made with, or every existing collection answers 409 `embedder_mismatch` | A new implementation of `Embedder`, made in `create_server_app` in `start_server.py` in place of `FastembedEmbedder` |
 | Requests wait for a connection to Postgres | Requests that reach Postgres at once in one copy. Each copy keeps a pool of connections, made with no size, so it holds psycopg_pool's default of 4. A write holds one for its whole transaction | Latency rises while Postgres has spare capacity. A request that waits 30 seconds gets 503 `store_unavailable`, the same reply as a Postgres that is down. `GET /healthz` still answers 200, as it does not reach Postgres | A pool size set to the requests a copy holds at once, with the sum over all copies within Postgres's limit on connections | `open_document_store` in `postgres_document_store.py`, where the pool is made |
-| With the name tagger installed, every search runs its model in the server's process | Searches per second | Search latency rises with concurrent searches while Postgres has spare capacity. The tagger took 14.5 ms per WANDS query through PyTorch | A cheaper tagger, such as a list of known names. Or `name_guard` set to `off`, with which the tagger is not called | A new implementation of `NameTagger`, made in `create_server_app` in `start_server.py`, or the `[guards]` settings |
+| With the name tagger installed, every search with the name guard on runs its model in the server's process | Searches per second | Search latency rises with concurrent searches while Postgres has spare capacity. The tagger took 14.5 ms per WANDS query through PyTorch | A cheaper tagger, such as a list of known names. Or the name guard on only in the requests that need it, since the tagger is not called for a search with `name_guard` at `off` | A new implementation of `NameTagger`, made in `create_server_app` in `start_server.py`, or the `[guards]` settings |
 | A guard set to `remove` returns fewer than k results | Documents per collection: more documents near a query compete for the 100 results each search gives the guards | No error. Replies are shorter than k, or empty, with a high `removed_by_number_guard` or `removed_by_name_guard` | `rank_first`, which keeps every result and puts those that pass first, though it still sees only the first 100. Where a number or a name is a requirement, the caller stores it in the metadata and sends it as a `filter`, which is applied before the cut | The `[guards]` settings or the request's `number_guard` and `name_guard`, and the caller's metadata and `filter`. No code change |
 | Search by words reads more rows as the collection grows | Documents per collection. Postgres returns a row for every document that passes the filter and holds a word of the query, and counts the documents that hold each word over the whole collection at each search. No words are left out, so a word such as "with" is held by many documents | `bm25` and `hybrid` latency and the server's memory rise with the collection's size, most for queries with common words. `vector` is not affected | Stop words, so the most common words are neither stored nor read. Every document is sent again, as the counts are stored at the write. Scores change, and so does the name guard, which splits texts with the same function | `split_into_words` in `split_into_words.py`, a change to the code |
 | Vector search compares every vector | Documents per collection that pass the filter, times vector and hybrid searches per second | `vector` and `hybrid` latency rises in line with the collection's document count, with Postgres's CPU busy on the ordering | An approximate vector index per collection, over the vector column cast to the collection's length. The order is then no longer exact, so rule 20 of `docs/spec/retrieval-service.md` changes and the evaluation is run again | `nearest_documents` in `postgres_document_store.py`, with the index made where the store creates its tables. A database that holds data needs the migration tool of the "Not built" table |

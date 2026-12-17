@@ -255,7 +255,8 @@ search or a search by words, and on the fused list of a hybrid search.
   that pass both come first.
 
 Each guard has a default in the settings, and a request can give another value for
-itself. The reply counts what each guard removed or ranked lower.
+itself. `GuardSettings` and the example settings file give `off` for both guards. The
+reply counts what each guard removed or ranked lower.
 
 ## Endpoints
 
@@ -335,8 +336,8 @@ typo. A value of another kind is not converted: `true` is not a number.
 
 ```toml
 [guards]
-number_guard = "remove"    # the default when a request does not say:
-name_guard = "remove"      # "remove", "rank_first" or "off"
+number_guard = "off"       # the default when a request does not say:
+name_guard = "off"         # "remove", "rank_first" or "off"
 unit_tolerance = 0.01      # quantities with units; bare numbers must be equal
 
 [name_tagger]

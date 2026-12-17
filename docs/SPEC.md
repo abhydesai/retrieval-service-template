@@ -33,7 +33,8 @@ query is searched in one of three ways, which the request names:
 A search can be limited to documents whose metadata holds given values. Two guards
 act on a result that does not hold a number or a name the query asks for, because an
 embedding model places "15 inch" and "16 inch" close together. Each guard is set to
-remove such a result or to rank it after the results that hold them.
+remove such a result or to rank it after the results that hold them. Both guards are
+off by default.
 
 The service is a library with an HTTP layer over it. The library can be used without
 the server.
@@ -112,8 +113,8 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | A metadata filter, applied before the cut to k, where a stored value can be a list | Core |
 | Storage in Postgres with pgvector | Core |
 | One embedder, `bge-small-en-v1.5` run locally | Core |
-| A number guard, set in the settings and in a request to remove a result, to rank it lower, or off | Extra |
-| A name guard with a name tagger, installed as an optional extra | Extra |
+| A number guard, set in the settings and in a request to remove a result, to rank it lower, or off, and off by default | Extra |
+| A name guard with a name tagger, installed as an optional extra, and off by default | Extra |
 | An evaluation that compares the three ways of searching against graded labels | Extra |
 | The WANDS example: a mini set in the repo, a command that loads it into a running server, a command that runs the evaluation on it, and a command that downloads the full set | Extra |
 

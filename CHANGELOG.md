@@ -8,6 +8,10 @@ the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
 
+- Both guards default to `off`: `GuardSettings` and `retrieval.example.toml` gave
+  `remove`. A project that relied on the old default sets `number_guard` and
+  `name_guard` to `remove` in its settings file, or sends them in a request. The
+  README's report of the run on the full WANDS set is from a run with the new default.
 - `POST /collections/{name}/documents/delete` takes `{"filter": {...}}` in place of
   `{"ids": [...]}`, and deletes every document that passes the filter. A store written
   for the `DocumentStore` interface needs the new method `delete_documents_by_filter`.

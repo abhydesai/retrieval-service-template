@@ -367,3 +367,19 @@ differed on 18 queries. No tagger was scored against a list of true names.
 - An empty filter is refused, since it would pass every document, and a collection is
   emptied by deleting it. The limit on ids in one delete does not apply to a filter.
 - Rejected or not built: a replace of a source document's pieces in one request.
+
+### 2026-12-17: both guards default to off
+
+- Why: the guards are rules of a product search, and the service is meant for any
+  documents. A pipeline that answers questions from a handbook had to send both guards
+  as `off`, because the number guard removed the passage that answered a question
+  holding a number. `GuardSettings` and `retrieval.example.toml` now give `off` for
+  both, and a caller that wants a guard turns it on in the settings or in a request.
+- How to read the 2026-12-05 entries on the guards: they stand, except that no guard
+  is applied unless it is turned on. The three values `remove`, `rank_first` and `off`
+  stay as they are.
+- The evaluation's tables of the ways of searching and of their differences are still
+  run with the guards as the settings give them, which is now `off`. The run on the
+  full WANDS set in the README was made again with the new default.
+- Rejected or not built: taking the guards out of the service. A fixed `off` in the
+  evaluation's code for the tables of the ways of searching.

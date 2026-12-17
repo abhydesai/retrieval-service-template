@@ -42,9 +42,10 @@ load, so that the scores are of the data set's documents and of no others.
   guard set to `remove`, to `rank_first` and to `off`. The same for the queries with a
   tagged name, when a name tagger is installed.
 
-The first two tables are run with the guards as the service's settings give them. In
-the table of one guard's settings, the other guard stays as the settings give it. The
-report is text: Markdown tables under plain headings.
+The first two tables are run with the guards as the service's settings give them,
+which is `off` with the example settings. In the table of one guard's settings, the
+other guard stays as the settings give it. The report is text: Markdown tables under
+plain headings.
 
 ## Modules
 

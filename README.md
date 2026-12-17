@@ -7,7 +7,8 @@ hybrid of the two. A search can be limited by a filter on the documents' metadat
 Two guards remove a result that does not hold a number or a name the query asks for, or
 rank it after the results that do. An
 embedding model places "15 inch" and "16 inch" close together, so a search for a 15
-inch monitor would otherwise return 16 inch ones.
+inch monitor would otherwise return 16 inch ones. Both guards are off unless the
+settings or a request turn one on.
 
 It is a template, not a finished product. It builds the least that makes the service
 work, puts each part that differs between uses behind a swap point, and lists what it
@@ -26,8 +27,8 @@ searching on it.
 - **Three ways to search.** Vector search with an embedding model run locally, search by
   words with BM25, and a hybrid that joins the two rankings.
 - **Metadata filters**, applied before the cut to the first k results.
-- **Number and name guards.** A result that lacks a number or a name the query asks for
-  is removed or ranked lower.
+- **Number and name guards**, off by default. With a guard on, a result that lacks a
+  number or a name the query asks for is removed or ranked lower.
 - **A library with an HTTP server over it.** The library can be used without the server.
 - **An evaluation** that compares the three ways of searching against graded labels, run
   on the WANDS furniture search data set.
@@ -109,11 +110,12 @@ curl -s http://127.0.0.1:8000/collections/monitors/documents \
 
 curl -s http://127.0.0.1:8000/collections/monitors/search \
   -H 'Content-Type: application/json' \
-  -d '{"query": "15 inch monitor", "mode": "vector"}'
+  -d '{"query": "15 inch monitor", "mode": "vector", "number_guard": "remove"}'
 ```
 
-The search returns the 15 inch monitor and the 38.1 cm one, which is 15 inches. The
-number guard removed the 16 inch monitor, and the reply says so:
+The request turns the number guard on. The search returns the 15 inch monitor and the
+38.1 cm one, which is 15 inches. The number guard removed the 16 inch monitor, and the
+reply says so:
 
 ```json
 {
@@ -133,7 +135,7 @@ number guard removed the 16 inch monitor, and the reply says so:
 ```
 
 A request can set each guard itself, with `"number_guard"` and `"name_guard"`, to
-`"remove"`, `"rank_first"` or `"off"`. With `"number_guard": "off"` the same search
+`"remove"`, `"rank_first"` or `"off"`. Without `"number_guard"` the same search
 returns all three monitors, the 16 inch one second. A request can also limit the
 search by metadata, with `"filter": {"colour": "white"}`, and ask for the metadata of
 each result with `"include_metadata": true`.
@@ -316,7 +318,6 @@ where it attaches in
 | `docs/spec/evaluation.md` | The metrics, the comparison and the WANDS example |
 | `docs/DECISIONS.md` | What was chosen and what was turned down |
 | `docs/TECH_STACK.md` | The main technology choices |
-| `docs/work/default-the-guards-to-off.md` | The work in progress: both guards default to `off` |
 | `docs/agents/START.md` | The steps an agent follows in a repo started from this template |
 | `retrieval_service/` | The package. `docs/spec/retrieval-service.md` lists its modules |
 | `retrieval_service/evaluation/` | The metrics, the run and the report of the evaluation |

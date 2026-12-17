@@ -23,12 +23,6 @@ fix or a change that someone raised and that may or may not be done.
 
 ## List
 
-### 2026-12-17: the evaluation's main table compares the three ways of searching with both guards off
-
-- Why: the tables are run with the guards as the settings give them, so the main table
-  compares three guarded searches and not the three ways of searching. The guards'
-  effect already has tables of its own.
-
 ### 2026-12-17: documents can be deleted by a metadata filter
 
 - Why: a caller that stores one source document as several pieces cannot remove them

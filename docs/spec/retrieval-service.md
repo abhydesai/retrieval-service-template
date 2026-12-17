@@ -268,7 +268,7 @@ Every body is JSON.
 | `POST /collections` | `{"name"}` | 201 with the collection. The embedding model and vector length are the running embedder's |
 | `DELETE /collections/{name}` | | 204. Its documents and word counts go with it |
 | `POST /collections/{name}/documents` | `{"documents": [{"id", "text", "metadata"}]}` | 200 with `{"upserted": n}` |
-| `POST /collections/{name}/documents/delete` | `{"ids": [...]}` | 200 with `{"deleted": n}`, the ids that existed |
+| `POST /collections/{name}/documents/delete` | `{"ids": [...]}` or `{"filter": {...}}` | 200 with `{"deleted": n}`, the documents deleted |
 | `POST /collections/{name}/search` | `{"query", "mode", "k", "filter", "include_metadata", "number_guard", "name_guard"}` | 200 with `{"results": [{"id", "score", "text", "metadata"}], "guards": {...}}` |
 
 | Limit | Value |
@@ -277,7 +277,16 @@ Every body is JSON.
 | Documents in one upsert, and ids in one delete | 1,000 |
 | `k` | 1 to 100, and 10 when not given |
 
-- Documents are deleted with `POST` and a list, because an id may hold a "/".
+- Documents are deleted with `POST` and a body, because an id may hold a "/".
+- A delete gives `ids` or `filter`. A body with both, or with neither, is refused, and
+  so is a key sent as `null`.
+- A delete by ids replies with how many of the ids existed.
+- A delete by a filter takes the filter a search takes, under "The filter". Every
+  document of the collection that passes is deleted in one transaction, and the limit
+  on ids in one delete does not apply. A filter that no document passes gives
+  `{"deleted": 0}`.
+- An empty filter in a delete is refused, because it would pass every document. A
+  collection is emptied by deleting it.
 - `query` and `mode` are required. Which way of searching is best depends on the data,
   and the evaluation measures it.
 - `include_metadata` is false when not given.
@@ -391,5 +400,7 @@ against Postgres, which `npm run check` starts.
 | 29. Every error has the one shape and the status in the table | Yes |
 | 30. No file under `retrieval_service/` holds a word from the example data set: "product", "wands" or "wayfair" | No |
 | 39. A guard set to `rank_first` removes no result: the results that pass come first, and each group keeps the order the search gave | Yes |
+| 40. A delete by a filter removes the documents that pass the filter and no other, and rules 18 and 19 hold after it | Yes |
+| 41. A delete with both ids and a filter, with neither, or with an empty filter is refused and deletes nothing | Yes |
 
 Rules 31 to 38 are in `docs/spec/evaluation.md`.

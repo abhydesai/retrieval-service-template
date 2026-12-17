@@ -105,7 +105,7 @@ rules are in `docs/spec/retrieval-service.md`. The evaluation is in
 | Feature | Kind |
 |---|---|
 | Collections that are created, listed and deleted | Core |
-| Upsert of a batch of documents, all or none, and delete by id | Core |
+| Upsert of a batch of documents, all or none, and delete by id or by a metadata filter | Core |
 | Vector search by cosine over every vector, with ties broken by id | Core |
 | Search by words with BM25, written in the repo over counts held in Postgres | Core |
 | Hybrid search by reciprocal rank fusion | Core |

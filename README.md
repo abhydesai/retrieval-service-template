@@ -21,7 +21,8 @@ searching on it.
 ## What it does
 
 - **Collections of documents in Postgres.** Collections are created, listed and deleted.
-  A batch of documents is stored all or none, and a document is deleted by its id.
+  A batch of documents is stored all or none. Documents are deleted by their ids or by
+  a metadata filter.
 - **Three ways to search.** Vector search with an embedding model run locally, search by
   words with BM25, and a hybrid that joins the two rankings.
 - **Metadata filters**, applied before the cut to the first k results.
@@ -316,7 +317,6 @@ where it attaches in
 | `docs/DECISIONS.md` | What was chosen and what was turned down |
 | `docs/TECH_STACK.md` | The main technology choices |
 | `docs/work/default-the-guards-to-off.md` | The work in progress: both guards default to `off` |
-| `docs/work/delete-documents-by-filter.md` | The work in progress: documents deleted by a metadata filter |
 | `docs/agents/START.md` | The steps an agent follows in a repo started from this template |
 | `retrieval_service/` | The package. `docs/spec/retrieval-service.md` lists its modules |
 | `retrieval_service/evaluation/` | The metrics, the run and the report of the evaluation |

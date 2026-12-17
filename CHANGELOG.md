@@ -8,6 +8,9 @@ the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
 
+- `POST /collections/{name}/documents/delete` takes `{"filter": {...}}` in place of
+  `{"ids": [...]}`, and deletes every document that passes the filter. A store written
+  for the `DocumentStore` interface needs the new method `delete_documents_by_filter`.
 - An "At scale" section in `docs/SPEC.md`, with a short one in the README: what
   breaks first as the service grows, the sign of it, and where each fix attaches.
 - A code of conduct, a contributing guide, a security policy, issue forms and a pull

@@ -1,4 +1,4 @@
-"""Rule 29 and the endpoints: each one called in process, and every error in one shape."""
+"""Rules 29 and 41 and the endpoints: each called in process, every error in one shape."""
 
 from typing import Any
 
@@ -84,6 +84,30 @@ def test_documents_are_upserted_and_deleted_and_an_id_may_hold_a_slash(
     assert (upserted.status_code, upserted.json()) == (200, {"upserted": 2})
     assert {key: stored[key] for key in ("id", "text", "metadata")} == documents[0]
     assert (deleted.status_code, deleted.json()) == (200, {"deleted": 1})
+
+
+def test_documents_are_deleted_by_a_filter_given_in_place_of_ids(
+    client: TestClient,
+) -> None:
+    path = "/collections/c/documents/delete"
+
+    deleted = client.post(path, json={"filter": {"colours": "grey"}})
+    none_pass = client.post(path, json={"filter": {"colours": "pink"}})
+    refused = [
+        client.post(path, json={"ids": ["b"], "filter": {"panel": "matte"}}),
+        client.post(path, json={}),
+        client.post(path, json={"filter": {}}),
+        client.post(path, json={"ids": ["b"], "filter": None}),
+        client.post(path, json={"ids": None, "filter": {"panel": "matte"}}),
+    ]
+    search = {"query": "monitor", "mode": "bm25"}
+    left = client.post("/collections/c/search", json=search).json()["results"]
+
+    assert (deleted.status_code, deleted.json()) == (200, {"deleted": 1})
+    assert (none_pass.status_code, none_pass.json()) == (200, {"deleted": 0})
+    assert [error_of(reply) for reply in refused] == [(422, "invalid_request")] * 5
+    # Document a passed the filter, and no refused request deleted b or e.
+    assert sorted(result["id"] for result in left) == ["b", "c", "d", "e"]
 
 
 def test_a_search_replies_with_the_results_and_the_report_of_the_guards(
@@ -191,10 +215,11 @@ def test_a_collection_that_does_not_exist_is_answered_404_collection_not_found(
             "/collections/none/documents", json={"documents": [{"id": "a", "text": "t"}]}
         ),
         client.post("/collections/none/documents/delete", json={"ids": ["a"]}),
+        client.post("/collections/none/documents/delete", json={"filter": {"a": 1}}),
         client.post("/collections/none/search", json={"query": "m", "mode": "bm25"}),
     ]
 
-    assert [error_of(reply) for reply in replies] == [(404, "collection_not_found")] * 4
+    assert [error_of(reply) for reply in replies] == [(404, "collection_not_found")] * 5
     assert "'none'" in replies[0].json()["error"]["message"]
 
 

@@ -14,6 +14,11 @@ the service, and a caller that wants one turns it on. This changes the default i
 2026-12-05 entries on the guards in `docs/DECISIONS.md`; the three values `remove`,
 `rank_first` and `off` stay as they are.
 
+This work also covers a second proposal the user agreed to on 2026-12-17: the
+evaluation's main table compares the three ways of searching with both guards off. The
+table is run with the guards as the settings give them, so the new default gives it,
+and step 3 of the plan runs it again.
+
 ## Spec
 
 - `GuardSettings` gives `off` for `number_guard` and `name_guard` when nothing else is

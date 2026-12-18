@@ -8,6 +8,8 @@ the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
 
+## 2026-12-17
+
 - Both guards default to `off`: `GuardSettings` and `retrieval.example.toml` gave
   `remove`. A project that relied on the old default sets `number_guard` and
   `name_guard` to `remove` in its settings file, or sends them in a request. The

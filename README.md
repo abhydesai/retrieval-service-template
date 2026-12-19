@@ -1,6 +1,6 @@
 # Retrieval service template
 
-A small retrieval service to start from. It stores documents in Postgres and finds the
+A template for a retrieval service. It stores documents in Postgres and finds the
 ones that fit a query in three ways: vector search, search by words with BM25, and a
 hybrid of the two. A search can be limited by a filter on the documents' metadata.
 

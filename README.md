@@ -10,9 +10,9 @@ embedding model places "15 inch" and "16 inch" close together, so a search for a
 inch monitor would otherwise return 16 inch ones. Both guards are off unless the
 settings or a request turn one on.
 
-It is a template, not a finished product. It builds the least that makes the service
-work, puts each part that differs between uses behind a swap point, and lists what it
-leaves out and where each would attach.
+As a template, it builds the least that makes the service work, puts each part that
+differs between uses behind a swap point, and lists what it leaves out and where each
+would attach.
 
 The code is general: it knows documents, text and metadata, and nothing about any one
 kind of document. The example is [WANDS](https://github.com/wayfair/WANDS), a public
